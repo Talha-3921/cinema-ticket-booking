@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title">
+<title id="title">Original placeholder artwork for Monsoon Melody</title>
+<rect width="1920" height="1080" fill="#101010"/>
+<circle cx="1037" cy="335" r="254" fill="#a90707"/>
+<circle cx="1037" cy="335" r="286" fill="none" stroke="#ffffff" stroke-opacity=".16"/>
+<path d="M0 702 L1920 194 M0 778 L1920 270" stroke="#fa0004" stroke-opacity=".3" stroke-width="3"/>
+<rect x="0" y="680" width="163" height="486" fill="#101010"/><rect x="240" y="724" width="163" height="486" fill="#101010"/><rect x="480" y="767" width="163" height="486" fill="#101010"/><rect x="720" y="594" width="163" height="486" fill="#101010"/><rect x="960" y="637" width="163" height="486" fill="#101010"/><rect x="1200" y="680" width="163" height="486" fill="#101010"/><rect x="1440" y="724" width="163" height="486" fill="#101010"/><rect x="1680" y="767" width="163" height="486" fill="#101010"/>
+<path d="M230 1080 L1037 605 L1690 1080" fill="#252525" fill-opacity=".6"/>
+<rect y="907" width="1920" height="174" fill="#101010" fill-opacity=".9"/>
+<text x="115" y="119" fill="#999999" font-family="sans-serif" font-size="35" letter-spacing="3">NEWXLIST / ORIGINAL DEMO ART 08</text>
+<text x="115" y="1015" fill="#ffffff" font-family="sans-serif" font-size="54">MONSOON MELODY</text>
+</svg>

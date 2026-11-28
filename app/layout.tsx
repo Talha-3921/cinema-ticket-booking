@@ -10,7 +10,7 @@ const alatsi = Alatsi({
   display: "swap",
 });
 const poppins = Poppins({
-  weight: ["300", "400", "500"],
+  weight: ["300", "400", "500", "600"],
   subsets: ["latin"],
   variable: "--font-poppins",
   display: "swap",

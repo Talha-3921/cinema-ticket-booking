@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="332" viewBox="0 0 870 332" role="img" aria-labelledby="title">
+<title id="title">Original placeholder artwork for Harbour Run</title>
+<rect width="870" height="332" fill="#101010"/>
+<circle cx="566" cy="129" r="53" fill="#a90707"/>
+<circle cx="566" cy="129" r="87" fill="none" stroke="#ffffff" stroke-opacity=".16"/>
+<path d="M0 216 L870 60 M0 239 L870 83" stroke="#fa0004" stroke-opacity=".3" stroke-width="4"/>
+<polygon points="0,332 0,201 145,236 290,189 435,224 580,259 725,212 870,247 870,332" fill="#161616"/>
+<path d="M104 332 L566 186 L766 332" fill="#252525" fill-opacity=".6"/>
+<rect y="279" width="870" height="54" fill="#101010" fill-opacity=".9"/>
+<text x="52" y="37" fill="#999999" font-family="sans-serif" font-size="16" letter-spacing="3">NEWXLIST / ORIGINAL DEMO ART 09</text>
+</svg>

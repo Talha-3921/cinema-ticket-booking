@@ -1,6 +1,6 @@
 export const navigation = [
   { label: "Home", href: "/", icon: "/assets/icons/nav-home.svg" },
-  { label: "Explore", href: "/explore", icon: "/assets/icons/nav-explore.svg" },
+  { label: "Explore", href: "/movies", icon: "/assets/icons/nav-explore.svg" },
   { label: "About", href: "/about", icon: "/assets/icons/nav-about.svg" },
   {
     label: "My Tickets",

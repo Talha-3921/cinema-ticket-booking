@@ -1,10 +1,9 @@
 import type { Movie } from "@/types";
-export const featuredMovie = {
-  id: "movie-spider-man-brand-new-day",
-  title: "Spider-Man: Brand New Day",
-} as const;
-/** Display metadata intentionally follows the assignment's Figma, including years. */
-export const homeMovies: Movie[] = [
+
+/** Assignment fixtures, not factual release information, reviews or live availability.
+ * The first three records retain the Figma metadata verbatim.
+ * Empty credits mean credits were not supplied; original titles use fictional credits. */
+export const movies: Movie[] = [
   {
     id: "movie-dune",
     slug: "dune",
@@ -16,6 +15,20 @@ export const homeMovies: Movie[] = [
     artwork: "/assets/movies/dune-landscape.webp",
     artworkAlt: "Dune desert landscape",
     poster: "/assets/movies/dune-portrait.webp",
+    backdrop: "/assets/movies/dune-widescreen.webp",
+    synopsis:
+      "A young heir crosses a desert world where rival powers compete for its most valuable resource.",
+    tagline: "A journey beyond imaginations.",
+    language: "English",
+    audienceRating: 8.6,
+    status: "now-showing",
+    cast: [],
+    crew: [],
+    showtimeIds: [
+      "show-dune-aurora-2026-12-05-1400",
+      "show-dune-lantern-2026-12-05-1400",
+      "show-dune-tidal-2026-12-05-1400",
+    ],
   },
   {
     id: "movie-tron-ares",
@@ -27,6 +40,21 @@ export const homeMovies: Movie[] = [
     ageRating: "14+",
     artwork: "/assets/movies/tron-ares-landscape.webp",
     artworkAlt: "Tron Ares rider and red light cycle",
+    poster: "/assets/movies/placeholders/tron-ares-portrait.svg",
+    backdrop: "/assets/movies/tron-ares-landscape.webp",
+    synopsis:
+      "A digital traveller crosses into the physical world and must decide which world deserves his loyalty.",
+    tagline: "Across the boundary.",
+    language: "English",
+    audienceRating: 7.7,
+    status: "now-showing",
+    cast: [],
+    crew: [],
+    showtimeIds: [
+      "show-tron-ares-aurora-2026-12-05-1800",
+      "show-tron-ares-lantern-2026-12-05-1800",
+      "show-tron-ares-tidal-2026-12-05-1800",
+    ],
   },
   {
     id: "movie-arcane",
@@ -38,6 +66,428 @@ export const homeMovies: Movie[] = [
     ageRating: "14+",
     artwork: "/assets/movies/arcane-landscape.webp",
     artworkAlt: "Arcane character artwork",
+    poster: "/assets/movies/placeholders/arcane-portrait.svg",
+    backdrop: "/assets/movies/arcane-landscape.webp",
+    synopsis:
+      "Two sisters face opposing loyalties as invention and unrest reshape their divided cities.",
+    tagline: "Two cities. One fractured bond.",
+    language: "English",
+    audienceRating: 9,
+    status: "now-showing",
+    cast: [],
+    crew: [],
     titleOffsetY: -4,
+    showtimeIds: [
+      "show-arcane-aurora-2026-12-05-2200",
+      "show-arcane-lantern-2026-12-05-2200",
+      "show-arcane-tidal-2026-12-05-2200",
+    ],
+  },
+  {
+    id: "movie-spider-man-brand-new-day",
+    slug: "spider-man-brand-new-day",
+    title: "Spider-Man: Brand New Day",
+    year: 2026,
+    genre: "Superhero",
+    durationMinutes: 136,
+    ageRating: "12+",
+    artwork: "/assets/backgrounds/spider-man.webp",
+    artworkAlt: "Spider-Man above the city",
+    poster: "/assets/movies/placeholders/spider-man-brand-new-day-portrait.svg",
+    backdrop: "/assets/backgrounds/spider-man.webp",
+    synopsis:
+      "A young hero balances everyday responsibilities with a new threat to the city he calls home.",
+    tagline: "A new day. A familiar responsibility.",
+    language: "English",
+    audienceRating: 8.3,
+    status: "now-showing",
+    cast: [],
+    crew: [],
+    showtimeIds: [
+      "show-spider-man-brand-new-day-aurora-2026-12-06-1400",
+      "show-spider-man-brand-new-day-lantern-2026-12-06-1400",
+      "show-spider-man-brand-new-day-tidal-2026-12-06-1400",
+    ],
+  },
+  {
+    id: "movie-last-train-north",
+    slug: "last-train-north",
+    title: "Last Train North",
+    year: 2026,
+    genre: "Mystery",
+    durationMinutes: 103,
+    ageRating: "12+",
+    language: "Urdu",
+    audienceRating: 7.8,
+    status: "now-showing",
+    synopsis:
+      "A conductor finds an unsigned letter aboard the final train and must trace its owner before dawn.",
+    tagline: "Every stop hides a clue.",
+    artwork: "/assets/movies/placeholders/last-train-north-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Last Train North",
+    poster: "/assets/movies/placeholders/last-train-north-portrait.svg",
+    backdrop: "/assets/movies/placeholders/last-train-north-backdrop.svg",
+    cast: [
+      {
+        name: "Amina Rafi",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Hana Azad",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [
+      "show-last-train-north-aurora-2026-12-06-1800",
+      "show-last-train-north-lantern-2026-12-06-1800",
+      "show-last-train-north-tidal-2026-12-06-1800",
+    ],
+  },
+  {
+    id: "movie-silent-orbit",
+    slug: "silent-orbit",
+    title: "Silent Orbit",
+    year: 2025,
+    genre: "Science Fiction",
+    durationMinutes: 128,
+    ageRating: "14+",
+    language: "English",
+    audienceRating: 8.2,
+    status: "now-showing",
+    synopsis:
+      "An isolated observatory receives a signal that repeats conversations its crew has not yet spoken.",
+    tagline: "Listen to tomorrow.",
+    artwork: "/assets/movies/placeholders/silent-orbit-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Silent Orbit",
+    poster: "/assets/movies/placeholders/silent-orbit-portrait.svg",
+    backdrop: "/assets/movies/placeholders/silent-orbit-backdrop.svg",
+    cast: [
+      {
+        name: "Daniyal Shah",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Rayan Ali",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [
+      "show-silent-orbit-aurora-2026-12-06-2200",
+      "show-silent-orbit-lantern-2026-12-06-2200",
+      "show-silent-orbit-tidal-2026-12-06-2200",
+    ],
+  },
+  {
+    id: "movie-paper-lanterns",
+    slug: "paper-lanterns",
+    title: "Paper Lanterns",
+    year: 2024,
+    genre: "Drama",
+    durationMinutes: 96,
+    ageRating: "PG",
+    language: "Urdu",
+    audienceRating: 7.4,
+    status: "now-showing",
+    synopsis:
+      "Two siblings reopen their family's lantern workshop and discover the stories their neighbours have left behind.",
+    tagline: "Small lights. Lasting memories.",
+    artwork: "/assets/movies/placeholders/paper-lanterns-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Paper Lanterns",
+    poster: "/assets/movies/placeholders/paper-lanterns-portrait.svg",
+    backdrop: "/assets/movies/placeholders/paper-lanterns-backdrop.svg",
+    cast: [
+      {
+        name: "Sara Mir",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Nadia Rahim",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [
+      "show-paper-lanterns-aurora-2026-12-07-1400",
+      "show-paper-lanterns-lantern-2026-12-07-1400",
+      "show-paper-lanterns-tidal-2026-12-07-1400",
+    ],
+  },
+  {
+    id: "movie-monsoon-melody",
+    slug: "monsoon-melody",
+    title: "Monsoon Melody",
+    year: 2026,
+    genre: "Musical",
+    durationMinutes: 142,
+    ageRating: "PG",
+    language: "Punjabi",
+    audienceRating: 8,
+    status: "now-showing",
+    synopsis:
+      "A street musician and a classical singer prepare an unlikely concert as the monsoon reaches their city.",
+    tagline: "Let the rain find its rhythm.",
+    artwork: "/assets/movies/placeholders/monsoon-melody-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Monsoon Melody",
+    poster: "/assets/movies/placeholders/monsoon-melody-portrait.svg",
+    backdrop: "/assets/movies/placeholders/monsoon-melody-backdrop.svg",
+    cast: [
+      {
+        name: "Bilal Noor",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Zain Aslam",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [
+      "show-monsoon-melody-aurora-2026-12-07-1800",
+      "show-monsoon-melody-lantern-2026-12-07-1800",
+      "show-monsoon-melody-tidal-2026-12-07-1800",
+    ],
+  },
+  {
+    id: "movie-harbour-run",
+    slug: "harbour-run",
+    title: "Harbour Run",
+    year: 2023,
+    genre: "Action",
+    durationMinutes: 117,
+    ageRating: "16+",
+    language: "English",
+    audienceRating: 7.1,
+    status: "now-showing",
+    synopsis:
+      "A courier crosses a harbour city to return evidence before its last ferry leaves.",
+    tagline: "One delivery changes everything.",
+    artwork: "/assets/movies/placeholders/harbour-run-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Harbour Run",
+    poster: "/assets/movies/placeholders/harbour-run-portrait.svg",
+    backdrop: "/assets/movies/placeholders/harbour-run-backdrop.svg",
+    cast: [
+      {
+        name: "Maya Farid",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Hana Azad",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [
+      "show-harbour-run-aurora-2026-12-07-2200",
+      "show-harbour-run-lantern-2026-12-07-2200",
+      "show-harbour-run-tidal-2026-12-07-2200",
+    ],
+  },
+  {
+    id: "movie-the-clockmaker",
+    slug: "the-clockmaker",
+    title: "The Clockmaker",
+    year: 2022,
+    genre: "Fantasy",
+    durationMinutes: 109,
+    ageRating: "12+",
+    language: "English",
+    audienceRating: 8.5,
+    status: "now-showing",
+    synopsis:
+      "An apprentice discovers a workshop whose clocks preserve the forgotten moments of an entire town.",
+    tagline: "Some moments are worth saving.",
+    artwork: "/assets/movies/placeholders/the-clockmaker-landscape.svg",
+    artworkAlt: "Original geometric placeholder for The Clockmaker",
+    poster: "/assets/movies/placeholders/the-clockmaker-portrait.svg",
+    backdrop: "/assets/movies/placeholders/the-clockmaker-backdrop.svg",
+    cast: [
+      {
+        name: "Omar Zia",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Rayan Ali",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [
+      "show-the-clockmaker-aurora-2026-12-08-1400",
+      "show-the-clockmaker-lantern-2026-12-08-1400",
+      "show-the-clockmaker-tidal-2026-12-08-1400",
+    ],
+  },
+  {
+    id: "movie-winter-atlas",
+    slug: "winter-atlas",
+    title: "Winter Atlas",
+    year: 2027,
+    genre: "Adventure",
+    durationMinutes: 133,
+    ageRating: "12+",
+    language: "English",
+    audienceRating: 8.1,
+    status: "coming-soon",
+    synopsis:
+      "A young cartographer follows an unfinished map across a frozen mountain pass to find a missing expedition.",
+    tagline: "The blank space is only the beginning.",
+    artwork: "/assets/movies/placeholders/winter-atlas-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Winter Atlas",
+    poster: "/assets/movies/placeholders/winter-atlas-portrait.svg",
+    backdrop: "/assets/movies/placeholders/winter-atlas-backdrop.svg",
+    cast: [
+      {
+        name: "Amina Rafi",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Nadia Rahim",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [],
+  },
+  {
+    id: "movie-small-wonders",
+    slug: "small-wonders",
+    title: "Small Wonders",
+    year: 2027,
+    genre: "Animation",
+    durationMinutes: 88,
+    ageRating: "G",
+    language: "Urdu",
+    audienceRating: 7.9,
+    status: "coming-soon",
+    synopsis:
+      "A tiny garden inventor builds a flying machine to reunite a lost firefly with its family.",
+    tagline: "A little courage goes a long way.",
+    artwork: "/assets/movies/placeholders/small-wonders-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Small Wonders",
+    poster: "/assets/movies/placeholders/small-wonders-portrait.svg",
+    backdrop: "/assets/movies/placeholders/small-wonders-backdrop.svg",
+    cast: [
+      {
+        name: "Daniyal Shah",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Zain Aslam",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [],
+  },
+  {
+    id: "movie-midnight-frequency",
+    slug: "midnight-frequency",
+    title: "Midnight Frequency",
+    year: 2027,
+    genre: "Horror",
+    durationMinutes: 101,
+    ageRating: "18+",
+    language: "English",
+    audienceRating: 6.9,
+    status: "coming-soon",
+    synopsis:
+      "A late-night radio host hears callers describing events inside her locked studio.",
+    tagline: "Do not answer the next call.",
+    artwork: "/assets/movies/placeholders/midnight-frequency-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Midnight Frequency",
+    poster: "/assets/movies/placeholders/midnight-frequency-portrait.svg",
+    backdrop: "/assets/movies/placeholders/midnight-frequency-backdrop.svg",
+    cast: [
+      {
+        name: "Sara Mir",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Hana Azad",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [],
+  },
+  {
+    id: "movie-second-innings",
+    slug: "second-innings",
+    title: "Second Innings",
+    year: 2027,
+    genre: "Sports",
+    durationMinutes: 124,
+    ageRating: "PG",
+    language: "Urdu",
+    audienceRating: 7.6,
+    status: "coming-soon",
+    synopsis:
+      "A retired player coaches a neighbourhood cricket team for a tournament that could save their ground.",
+    tagline: "The game is not over.",
+    artwork: "/assets/movies/placeholders/second-innings-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Second Innings",
+    poster: "/assets/movies/placeholders/second-innings-portrait.svg",
+    backdrop: "/assets/movies/placeholders/second-innings-backdrop.svg",
+    cast: [
+      {
+        name: "Bilal Noor",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Rayan Ali",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [],
+  },
+  {
+    id: "movie-letters-to-june",
+    slug: "letters-to-june",
+    title: "Letters to June",
+    year: 2028,
+    genre: "Romance",
+    durationMinutes: 112,
+    ageRating: "12+",
+    language: "English",
+    audienceRating: 7.3,
+    status: "coming-soon",
+    synopsis:
+      "A translator and a bookshop owner exchange notes through a collection of letters left on the wrong shelf.",
+    tagline: "The right words find a way.",
+    artwork: "/assets/movies/placeholders/letters-to-june-landscape.svg",
+    artworkAlt: "Original geometric placeholder for Letters to June",
+    poster: "/assets/movies/placeholders/letters-to-june-portrait.svg",
+    backdrop: "/assets/movies/placeholders/letters-to-june-backdrop.svg",
+    cast: [
+      {
+        name: "Maya Farid",
+        role: "Lead performer (fictional demo credit)",
+      },
+    ],
+    crew: [
+      {
+        name: "Nadia Rahim",
+        role: "Director (fictional demo credit)",
+      },
+    ],
+    showtimeIds: [],
   },
 ];
+
+/** Preserve the Home selection, its order, IDs and visible metadata. */
+export const homeMovies: Movie[] = movies.slice(0, 3);
+/** Full record for the existing featured CTA's stable route ID. */
+export const featuredMovie: Movie = movies[3];

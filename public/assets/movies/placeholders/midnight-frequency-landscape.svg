@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="870" height="332" viewBox="0 0 870 332" role="img" aria-labelledby="title">
+<title id="title">Original placeholder artwork for Midnight Frequency</title>
+<rect width="870" height="332" fill="#101010"/>
+<circle cx="470" cy="76" r="53" fill="#a90707"/>
+<circle cx="470" cy="76" r="95" fill="none" stroke="#ffffff" stroke-opacity=".16"/>
+<path d="M0 216 L870 60 M0 239 L870 83" stroke="#fa0004" stroke-opacity=".3" stroke-width="2"/>
+<polygon points="0,332 0,247 145,201 290,236 435,189 580,224 725,259 870,212 870,332" fill="#161616"/>
+<path d="M104 332 L470 186 L766 332" fill="#252525" fill-opacity=".6"/>
+<rect y="279" width="870" height="54" fill="#101010" fill-opacity=".9"/>
+<text x="52" y="37" fill="#999999" font-family="sans-serif" font-size="16" letter-spacing="3">NEWXLIST / ORIGINAL DEMO ART 13</text>
+</svg>

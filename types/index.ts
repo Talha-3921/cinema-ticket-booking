@@ -9,8 +9,17 @@ export interface Movie {
   ageRating: string;
   artwork: string;
   artworkAlt: string;
-  poster?: string;
-  synopsis?: string;
+  poster: string;
+  backdrop: string;
+  synopsis: string;
+  tagline: string;
+  language: string;
+  /** Fictional demo audience score, from 0 to 10. */
+  audienceRating: number;
+  status: "now-showing" | "coming-soon";
+  cast: { name: string; role: string }[];
+  crew: { name: string; role: string }[];
+  showtimeIds: string[];
   /** Figma positions Arcane's title 4px above the other titles. */
   titleOffsetY?: number;
 }
@@ -19,6 +28,8 @@ export interface Cinema {
   name: string;
   city: string;
   address: string;
+  location: string;
+  supportedFormats: Showtime["format"][];
 }
 export interface Showtime {
   id: string;
@@ -28,6 +39,10 @@ export interface Showtime {
   timeZone: string;
   format: "2D" | "3D";
   pricePkr: number;
+  /** Local date (YYYY-MM-DD) and 24-hour time (HH:mm) in timeZone. */
+  date: string;
+  time: string;
+  auditorium: string;
 }
 export interface Seat {
   id: string;

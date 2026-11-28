@@ -1,5 +1,33 @@
 # Phase 1.1 design system
 
+## Phase 2.3 movie details
+
+app/movies/[id]/page.tsx awaits params in both the Server Component and generateMetadata, uses getMovieById, and calls notFound for unknown IDs. generateStaticParams supplies the 15 known mock IDs to Next.js 16 Cache Components. Metadata uses each movie's title and synopsis. No booking destination was created.
+
+MovieDetails and MovieMetadata provide display markup; MovieDetailTabs owns active tab, bookmark and showtime selection state. ShowtimeSelector, CinemaSelector and DateSelector are controlled typed components. Initial selection is the first matching fixture only for now-showing movies. A booking link exists only if the selected showtime ID, movie, cinema, date and format all match a supplied record. Coming-soon records and unavailable selections render a disabled booking button plus an availability message. Format choices follow each cinema's supported formats. Changing cinema resets format to that venue's first session while retaining the chosen date; switching tabs preserves selections. Empty dates and unsupported schedule dates do not silently select an unrelated session.
+
+Booking links follow /booking/<movie.id>?showtimeId=<showtime.id>; IDs are URL-encoded. Phase 3 must implement and validate that destination. The fixed December 2026 demo dates and venue names come from Phase 2.1, not the illustrative Figma schedule. The date input is an assignment-required addition near the CTA on desktop and above the showtime bar on mobile.
+
+The Figma detail frame 21:1575 defines the desktop poster at x61/y140, 397x523px; panel x487/y140, 1413x523px; both have 13px corners and black 30% artwork overlays. Title is x529/y186, Alatsi 64px/50px; tagline 20px/34px; attributes Poppins 24px/34px, with the duration at weight 600. Poppins 600 is now loaded through next/font. Synopsis is 20px/25px. CTA x529/y455 is 230x51px; bookmark 51x51.946px. Tabs begin at y522 using Poppins 16px/34px. The red showtime bar is x529/y565, 934x76px. More Like This starts x61/y707 with Alatsi 40px/50px; carousel cards begin y771. Long movie titles use a smaller heading to prevent collisions. The existing Suisse Int'l-to-Arial fallback remains a visual limitation. Dynamic synopses/taglines, fictional venue names, valid fixture showtimes and related titles intentionally differ from the static Dune mockup.
+
+MovieDetails reuses PageBackground, MovieCarousel, MovieCard and its SectionHeading; interactive controls reuse Button and IconButton. Related records come from getRelatedMovies and exclude the current ID. Each movie uses its own poster/backdrop; missing official artwork retains the labelled original placeholder assets from Phase 2.1. MockTrailer opens a native modal dialog with a still-image preview, explicit missing-video disclosure, close control and native Escape behavior; no unrelated videos are embedded. Bookmarks are local React state only. About/Cast & Crew/Reviews tabs render the selected record; unavailable credits and the demo review score are labelled honestly. Arrow/Home/End keys navigate the tablist.
+
+Responsive layouts were checked at 375,768,1280px plus the 1920px reference width. scripts/check-movie-details.mjs verifies geometry, metadata, booking URLs, disabled unavailable selections, cinema/date/format changes, tabs, bookmark, trailer dialog, related exclusion, multiple movie IDs and the custom not-found/noindex response for an invalid ID. Screenshots are outside public in the Codex visualizations folder. No seat map, checkout, confirmation or ticket-history pages were added.
+
+## Phase 2.2 Explore catalog
+
+The shared Explore navigation now links to /movies. app/movies/page.tsx is a Server Component with Explore Movies metadata; it passes the complete typed catalog into the Client Component MovieExplorer. No detail or booking routes were added.
+
+The Explore frame (15:371) was inspected through Figma MCP. On the 1920px canvas the heading begins at y215, with Alatsi 64px/50px and no added tracking. Search is x493/y368, 934x58px, radius 13px; input text is 20px/34px with a 24px left inset. Status filters start at y460, height 37px, widths 127/166/166px with 21px gaps, radius 13px and 16px/34px text. Inactive backgrounds are rgba(32,32,32,.79), text #999; active backgrounds #a90707 and white text. Genre and Language are assignment-required additions using the same 166px controls. Suisse Int'l is still unavailable; the documented Arial fallback is retained for input/filter text.
+
+The three-column grid starts at x184/y550, max width 1552px, columns 488px and gaps 44px horizontally / 53.303px vertically. MovieGrid maps stable movie IDs to the existing MovieCard component. Cards link to /movies/<id>. The background is the existing supplied Spider-Man image, scaled to 2440.889x1373px at 1920px viewport width and aligned at the top left with the existing Figma gradient. Its scale is independent of the number of results, so filtering does not move the artwork. Additional catalog rows extend the page beyond the original six-card frame. The shared Footer and About icon remain intentional assignment changes.
+
+SearchBar, FilterTabs and FilterDropdown are controlled typed components. MovieExplorer owns independent query, status, genre and language state. Search trims whitespace and matches title or genre without case sensitivity; every selected filter is applied together. Options derive from the full catalog so they do not disappear while filtering. All Films resets only the status, preserving the other selections. Clear Filters in the empty state resets all four values. Results announce their count through a polite live region. Status controls use pressed-state button semantics; dropdowns use native labelled selects. Search updates as you type, so the original search icon is decorative.
+
+Below 1600px the grid uses two columns; below 600px it uses one. Cards scale proportionally when a column is narrower than 488px, using the same markup. Controls wrap on smaller screens; mobile status labels stay on one line. The original placeholder landscape assets had embedded title labels that collided with the HTML overlays; only those embedded labels were removed, leaving their geometric artwork and other variants intact. Supplied Figma assets were not modified.
+
+Validation script scripts/check-explore.mjs checks the production server on port 3015 at 1920/1280/768/375px: exact desktop search/card positions, proportional card geometry, no overflow, metadata/active nav, title and genre search, combined filters, empty state, preserved selections, Clear Filters, and expected 15/10/5 all/now/soon counts. Browser screenshots are saved outside public under the Codex visualizations directory. No original mobile frame exists; mobile layouts are adaptations.
+
 ## Phase 1.4 supporting pages and loading
 
 About is a Server Component at /about with title/description metadata, the existing Dune background, an established translucent dark panel, Alatsi headings, Poppins copy and red feature dividers. Content explicitly describes booking/ticket features as planned and discloses mock university data. No original About or 404 Figma frame exists; these pages reuse established tokens rather than claiming pixel-perfect references.
@@ -42,22 +70,22 @@ Source of truth: Newxlist Figma file MrDKsiJFGq3YxwdAvjIEdZ. Inspected Home (1:2
 
 Tailwind v4 tokens live in app/globals.css; no separate Tailwind config is required.
 
-| Token | Figma value |
-|---|---|
-| background / foreground | #101010 / #ffffff |
-| primary button | #a90707 |
-| card metadata accent | #fa0004 |
-| muted text | #999999 |
-| card / border | #161616 / #252525 |
-| control | #202020 |
-| navigation surface (future) | rgba(32,32,32,0.79) |
-| control / card / artwork radius | 13 / 30 / 32 px |
-| card size / border | 488 x 278.697 px / 2px |
-| artwork size / offset inside card | 435 x 166 px / x26, y29 |
-| card gap | 44px |
-| home container inset | 69px |
-| button | 230 x 51px |
-| background overlay | white 30% at 0%, black 30% at 51.481% |
+| Token                             | Figma value                           |
+| --------------------------------- | ------------------------------------- |
+| background / foreground           | #101010 / #ffffff                     |
+| primary button                    | #a90707                               |
+| card metadata accent              | #fa0004                               |
+| muted text                        | #999999                               |
+| card / border                     | #161616 / #252525                     |
+| control                           | #202020                               |
+| navigation surface (future)       | rgba(32,32,32,0.79)                   |
+| control / card / artwork radius   | 13 / 30 / 32 px                       |
+| card size / border                | 488 x 278.697 px / 2px                |
+| artwork size / offset inside card | 435 x 166 px / x26, y29               |
+| card gap                          | 44px                                  |
+| home container inset              | 69px                                  |
+| button                            | 230 x 51px                            |
+| background overlay                | white 30% at 0%, black 30% at 51.481% |
 
 Typography has zero additional letter spacing. Alatsi Regular display headings: 64px / 50px. Poppins Medium card titles: 15px / 34px. Metadata labels: Poppins Medium 12px / 34px; values: Poppins Light 14px / 34px, positioned 16px below labels. Supporting text and buttons: Suisse Int'l Regular 20px / 34px. Heading/subtitle group height: 84px. Downloaded Google fonts are self-hosted by next/font.
 
