@@ -1,0 +1,389 @@
+@import "tailwindcss";
+@theme inline {
+  --color-background: #101010;
+  --color-foreground: #ffffff;
+  --color-primary: #a90707;
+  --color-accent: #fa0004;
+  --color-muted: #999999;
+  --color-card: #161616;
+  --color-card-border: #252525;
+  --color-control: #202020;
+  --color-nav-surface: rgba(32, 32, 32, 0.79);
+  --font-sans: var(--font-poppins), sans-serif;
+  --font-display: var(--font-alatsi), sans-serif;
+  --font-suisse: "Suisse Int'l", Arial, Helvetica, sans-serif;
+  --radius-control: 13px;
+  --radius-card: 30px;
+  --radius-artwork: 32px;
+  --spacing-card: 488px;
+  --spacing-card-height: 278.697px;
+}
+@utility h-card {
+  height: var(--spacing-card-height);
+}
+.supporting-page {
+  margin-top: -120px;
+  padding-top: 120px;
+  color: #ffffff;
+}
+.cinema-panel {
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-control);
+  background: var(--color-nav-surface);
+}
+.about-features h2 {
+  font-size: 28px;
+  line-height: 36px;
+  white-space: normal;
+}
+.movie-card-skeleton {
+  width: min(488px, calc(100vw - 40px));
+  aspect-ratio: 488 / 278.697;
+}
+.skeleton-artwork {
+  width: 89.1393%;
+  aspect-ratio: 435 / 166;
+  margin: 5.5328% auto 0;
+  border: 1px solid #000000;
+}
+@media (max-width: 899px) {
+  .supporting-page {
+    margin-top: -154px;
+    padding-top: 154px;
+  }
+}
+/* Home coordinates include the shared header above the page content. */
+.home-page {
+  margin-top: -120px;
+  min-height: max(1080px, 100svh);
+  color: #ffffff;
+}
+.home-container {
+  position: relative;
+}
+.home-feature {
+  position: relative;
+  height: 658px;
+}
+.home-title {
+  position: absolute;
+  left: -8px;
+  top: 51px;
+  width: 823px;
+}
+.home-book-button {
+  position: absolute;
+  left: 0;
+  top: 547px;
+  width: 230px;
+}
+.home-spotlight {
+  padding-bottom: 30.303px;
+}
+.home-spotlight h2 {
+  white-space: nowrap;
+}
+.home-spotlight header p {
+  color: #999999;
+}
+.home-spotlight .movie-carousel-track {
+  flex: 0 1 1552px;
+}
+.movie-carousel-track {
+  scrollbar-width: none;
+}
+.movie-card-shell,
+.movie-card-content {
+  height: 278.697px;
+}
+.movie-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+.home-spotlight .carousel-next {
+  transform: translateY(-0.697px);
+}
+@media (min-width: 900px) and (max-width: 1439px) {
+  .home-feature {
+    height: 550px;
+  }
+  .home-title {
+    width: 60vw;
+  }
+  .home-book-button {
+    top: 440px;
+  }
+  .home-spotlight h2 {
+    font-size: 52px;
+  }
+}
+@media (max-width: 899px) {
+  .home-page {
+    margin-top: -154px;
+    min-height: 100svh;
+  }
+  .home-feature {
+    height: 530px;
+  }
+  .home-title {
+    top: 120px;
+    left: -8px;
+    width: min(80vw, 700px);
+  }
+  .home-book-button {
+    top: 430px;
+  }
+  .home-spotlight h2 {
+    font-size: 46px;
+    line-height: 50px;
+  }
+  .home-spotlight {
+    padding-bottom: 32px;
+  }
+  .home-spotlight .movie-carousel-row {
+    gap: 20px;
+  }
+}
+@media (max-width: 599px) {
+  .home-page > div[aria-hidden] > img {
+    object-position: 65% top !important;
+  }
+  .home-feature {
+    height: 470px;
+  }
+  .home-title {
+    top: 150px;
+    width: calc(100vw - 24px);
+  }
+  .home-book-button {
+    top: 380px;
+  }
+  .home-spotlight h2 {
+    font-size: 34px;
+    line-height: 40px;
+  }
+  .home-spotlight header p {
+    font-size: 16px;
+    line-height: 24px;
+    margin-left: 0;
+  }
+  .home-spotlight .movie-carousel-row {
+    margin-top: 24px;
+    display: block;
+  }
+  .home-spotlight .movie-carousel-track {
+    width: 100%;
+    gap: 20px;
+  }
+  .home-spotlight .carousel-next {
+    margin-top: 18px;
+    margin-left: auto;
+    width: 52px;
+    height: 53px;
+    display: flex;
+  }
+  .home-spotlight .carousel-next img {
+    width: 52px;
+    height: 53px;
+  }
+  .home-spotlight .movie-card-shell {
+    --card-scale: calc((100vw - 40px) / 488px);
+    width: calc(100vw - 40px);
+    height: calc(278.697px * var(--card-scale));
+  }
+  .home-spotlight .movie-card-content {
+    transform: scale(var(--card-scale));
+    transform-origin: top left;
+  }
+}
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-suisse);
+}
+/* Suisse Int'l is proprietary and was not supplied. Add a licensed @font-face
+   before claiming an exact match for controls and supporting text. */
+
+/* The original Figma appearance is always the initial theme. */
+html {
+  color-scheme: dark;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-background: #ffffff;
+  --color-foreground: #101010;
+  --color-muted: #252525;
+}
+.site-navbar {
+  position: relative;
+  z-index: 30;
+  width: 100%;
+  height: 120px;
+  flex-shrink: 0;
+  font-family: var(--font-suisse);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 34px;
+  letter-spacing: 0;
+}
+.brand-link {
+  position: absolute;
+  left: 19px;
+  top: 50px;
+  width: 50px;
+  height: 50px;
+}
+.brand-image {
+  transform: scaleX(-1);
+  object-fit: contain;
+}
+.nav-capsule {
+  position: absolute;
+  top: 49px;
+  left: calc(50% - 187px);
+  width: 308px;
+  height: 51px;
+  border-radius: var(--radius-control);
+  background: var(--color-nav-surface);
+  color: white;
+}
+.nav-item {
+  position: absolute;
+  top: 10px;
+  width: 47px;
+  height: 32px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-item[aria-current="page"] {
+  background: #ffffff;
+}
+.nav-glyph {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+.nav-glyph-active {
+  filter: brightness(0);
+}
+.nav-item:focus-visible,
+.brand-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.nav-controls {
+  position: absolute;
+  right: 20px;
+  top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+}
+.nav-small-control {
+  width: 30px;
+  height: 29px;
+  border-radius: 6px;
+  background: var(--color-control);
+}
+.nav-sign-in {
+  height: 29px;
+  min-width: 73px;
+  border-radius: 6px;
+  padding: 0;
+  background: var(--color-control);
+  font-size: 12px;
+  line-height: 34px;
+}
+.nav-location {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 116px;
+  height: 29px;
+  border-radius: 6px;
+  background: var(--color-control);
+}
+.nav-location > img:first-of-type {
+  position: absolute;
+  left: 13px;
+  pointer-events: none;
+}
+.nav-location > img:last-of-type {
+  position: absolute;
+  right: 11px;
+  pointer-events: none;
+}
+.nav-location select {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  padding: 0 25px 0 29px;
+  color: white;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.nav-location option {
+  background: #202020;
+  color: white;
+}
+.profile-wrapper {
+  position: relative;
+}
+.profile-panel {
+  position: absolute;
+  top: 39px;
+  right: 0;
+  width: 240px;
+  max-width: calc(100vw - 40px);
+  padding: 16px;
+  border: 1px solid var(--color-card-border);
+  border-radius: 13px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font: 12px/20px var(--font-sans);
+}
+.site-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--color-card-border);
+  background: var(--color-background);
+  padding: 24px 0;
+  font: 12px/24px var(--font-sans);
+}
+.skip-link {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  transform: translateY(-150%);
+  background: #202020;
+  color: white;
+  padding: 4px 12px;
+}
+.skip-link:focus {
+  transform: none;
+}
+html[data-theme="light"] .brand-image {
+  filter: brightness(0);
+}
+@media (max-width: 899px) {
+  .site-navbar {
+    height: 154px;
+  }
+  .brand-link {
+    left: 12px;
+    top: 18px;
+    width: 40px;
+    height: 40px;
+  }
+  .nav-controls {
+    right: 12px;
+    top: 24px;
+  }
+  .nav-capsule {
+    top: 85px;
+    left: calc(50% - 154px);
+  }
+}

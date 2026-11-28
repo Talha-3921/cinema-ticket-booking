@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="73" height="74.3036" viewBox="0 0 73 74.3036" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Right Browse">
+<g id="BG CIRCLE">
+<ellipse cx="36.5" cy="37.1518" rx="36.5" ry="37.1518" fill="#0F0F0F"/>
+<mask id="stroke0_0_22" fill="white">
+<path d="M73 37.1518C73 57.6702 56.6584 74.3036 36.5 74.3036C16.3416 74.3036 0 57.6702 0 37.1518C0 16.6334 16.3416 0 36.5 0C56.6584 0 73 16.6334 73 37.1518Z"/>
+</mask>
+<ellipse cx="36.5" cy="37.1518" rx="36.5" ry="37.1518" stroke-width="2" stroke="#252525" mask="url(#stroke0_0_22)"/>
+</g>
+<g id="iconoir:nav-arrow-right">
+<path id="Vector" d="M33 29L41 37L33 45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FA0004"/>
+</g>
+</g>
+</svg>
