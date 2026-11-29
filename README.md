@@ -132,8 +132,8 @@ The project targets the assignment rubric: routing (20), components and TypeScri
 ## Submission links
 
 - GitHub repository: [Talha-3921/cinema-ticket-booking](https://github.com/Talha-3921/cinema-ticket-booking).
-- Video demonstration: **[VIDEO DEMONSTRATION URL — TO BE FILLED]**.
-- Vercel deployment: **[VERCEL DEPLOYMENT URL — TO BE FILLED]**.
+- Video demonstration: **https://drive.google.com/file/d/15Z_J6y8xX4b_x_5B0do1670yUa9H5k2X/view?usp=drive_link**.
+- Vercel deployment: **https://cinema-ticket-booking-kohl.vercel.app/**.
 
 ## AI tools used
 
