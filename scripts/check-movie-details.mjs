@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const { chromium } = await import(
+  process.argv[2] ? pathToFileURL(process.argv[2]).href : "playwright"
+);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 async function open(id) {
-  await page.goto(`http://localhost:3016/movies/${id}`);
+  await page.goto(`http://localhost:3022/movies/${id}`, {
+    waitUntil: "networkidle",
+  });
+  await page.waitForFunction(
+    () => document.querySelectorAll(".detail-info h1").length === 1,
+  );
   await page.locator(".detail-info h1").waitFor({ state: "visible" });
   await page.evaluate(() => document.fonts.ready);
 }
@@ -30,6 +37,37 @@ try {
     });
     console.log(width, geometry);
     assert.equal(geometry.scroll, width);
+    assert.equal(
+      await page.locator(".detail-showtime-bar .detail-date").count(),
+      1,
+      "Date is inside showtime bar",
+    );
+    assert.equal(
+      await page.locator(".detail-date > span").getAttribute("class"),
+      "sr-only",
+      "Date label stays accessible without a visible heading",
+    );
+    if (width === 1920 || width === 1280) {
+      const position = await page.evaluate(() => {
+        const date = document
+          .querySelector(".detail-date")
+          .getBoundingClientRect();
+        const format = document
+          .querySelector(".detail-format")
+          .getBoundingClientRect();
+        return {
+          dateRight: date.right,
+          formatLeft: format.left,
+          dateTop: date.top,
+          formatTop: format.top,
+          dateHeight: date.height,
+          formatHeight: format.height,
+        };
+      });
+      assert.ok(position.dateRight <= position.formatLeft);
+      assert.equal(position.dateTop, position.formatTop);
+      assert.equal(position.dateHeight, position.formatHeight);
+    }
     if (width === 1920) {
       assert.equal(geometry.poster.x, 61);
       assert.equal(geometry.poster.y, 140);
@@ -47,7 +85,7 @@ try {
         Promise.all(images.map((image) => image.decode())),
       );
     await page.screenshot({
-      path: `C:/Users/HS TRADER/.codex/visualizations/phase-2-3-dune-${width}.png`,
+      path: `artifacts/phase-3.6/phase-2-3-dune-${width}.png`,
       fullPage: true,
     });
     const booking = page.getByRole("link", {
@@ -181,7 +219,7 @@ try {
     );
     console.log(`PASS ${id}: unique record, artwork, booking eligibility`);
   }
-  await page.goto("http://localhost:3016/movies/not-a-real-movie");
+  await page.goto("http://localhost:3022/movies/not-a-real-movie");
   await page
     .getByRole("heading", { name: "THIS SCENE IS MISSING." })
     .waitFor({ state: "visible" });

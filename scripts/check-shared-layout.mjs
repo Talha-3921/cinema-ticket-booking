@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 
 // Run against a production server: node scripts/check-shared-layout.mjs <playwright entry>.
-const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const { chromium } = await import(
+  process.argv[2] ? pathToFileURL(process.argv[2]).href : "playwright"
+);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage();
 const errors = [];
@@ -10,7 +12,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   for (const width of [375, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("http://localhost:3012");
+    await page.goto("http://localhost:3022");
     await page.evaluate(() => document.fonts.ready);
     const geometry = await page.evaluate(() => {
       const bounds = (selector) => {
@@ -33,6 +35,27 @@ try {
       };
     });
     assert.equal(geometry.scroll, width, "No horizontal overflow");
+    const alignment = await page.evaluate(() => {
+      const center = (node) => {
+        const r = node.getBoundingClientRect();
+        return r.y + r.height / 2;
+      };
+      return {
+        controls: [...document.querySelectorAll(".nav-controls > *")].map(
+          center,
+        ),
+        location: [
+          ...document.querySelectorAll(
+            ".nav-location > img, .nav-location select",
+          ),
+        ].map(center),
+      };
+    });
+    for (const centers of [alignment.controls, alignment.location])
+      assert.ok(
+        Math.max(...centers) - Math.min(...centers) < 1,
+        "Navbar controls and location contents share a vertical center",
+      );
     for (const item of [geometry.logo, geometry.capsule, geometry.controls]) {
       assert.ok(
         item.x >= 0 && item.right <= width,
@@ -94,7 +117,7 @@ try {
       );
     assert.ok(images, "All navbar and footer images load");
     await page.screenshot({
-      path: `C:/Users/HS TRADER/.codex/visualizations/phase-1-2-layout-${width}.png`,
+      path: `artifacts/phase-3.6/phase-1-2-layout-${width}.png`,
       fullPage: true,
     });
     console.log(

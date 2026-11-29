@@ -10,7 +10,7 @@ export function DateSelector({
 }: DateSelectorProps) {
   return (
     <label className="detail-date">
-      <span>Date</span>
+      <span className="sr-only">Showtime date</span>
       <input
         aria-label="Showtime date"
         type="date"

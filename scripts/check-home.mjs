@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const { chromium } = await import(
+  process.argv[2] ? pathToFileURL(process.argv[2]).href : "playwright"
+);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage({ reducedMotion: "reduce" });
 const errors = [];
@@ -8,7 +10,10 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   for (const width of [1920, 1280, 768, 375]) {
     await page.setViewportSize({ width, height: width === 1920 ? 1080 : 900 });
-    await page.goto("http://localhost:3013");
+    await page.goto("http://localhost:3022", { waitUntil: "networkidle" });
+    await page.waitForFunction(
+      () => document.querySelectorAll(".home-spotlight").length === 1,
+    );
     await page.evaluate(() => document.fonts.ready);
     await page.locator(".home-spotlight").scrollIntoViewIfNeeded();
     await page
@@ -56,7 +61,7 @@ try {
       assert.equal(geometry.arrow.x, 1671);
     }
     await page.screenshot({
-      path: `C:/Users/HS TRADER/.codex/visualizations/phase-1-3-home-${width}.png`,
+      path: `artifacts/phase-3.6/phase-1-3-home-${width}.png`,
       fullPage: true,
     });
     const before = await page

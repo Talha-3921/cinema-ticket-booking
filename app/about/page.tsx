@@ -18,12 +18,12 @@ const features = [
   {
     title: "Seat selection",
     description:
-      "The planned booking flow lets you choose a cinema, showtime and available seats before reviewing your booking.",
+      "The mock booking flow lets you choose a cinema, showtime and available seats before reviewing your booking.",
   },
   {
     title: "Digital tickets",
     description:
-      "The planned digital ticket brings your movie, showtime, seats and booking reference together in one place.",
+      "Your simulated digital ticket brings your movie, showtime, seats and booking reference together in one place.",
   },
 ];
 
@@ -78,8 +78,8 @@ export default function About() {
               <p className="mt-2">
                 Created for CS4032 Web Programming, Assignment 3, Topic 37:
                 Cinema Ticket Booking. This application uses mock data. Booking
-                and ticket features are planned for later phases; no real
-                reservations, payments or authentication are provided.
+                and ticket features are simulated; no real reservations,
+                payments or authentication are provided.
               </p>
             </aside>
           </div>

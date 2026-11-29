@@ -88,8 +88,8 @@ export function MovieCarousel({
             src="/assets/icons/carousel-next.svg"
             alt=""
             width={73}
-            height={75}
-            className="h-[74.304px] w-[73px]"
+            height={74}
+            style={{ width: "100%", height: "auto" }}
           />
         </IconButton>
       </div>

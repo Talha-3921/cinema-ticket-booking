@@ -47,6 +47,8 @@ export interface Showtime {
 export interface Seat {
   id: string;
   cinemaId: Cinema["id"];
+  showtimeId: Showtime["id"];
+  auditorium: string;
   row: string;
   number: number;
   status: "available" | "occupied" | "selected";
@@ -70,4 +72,24 @@ export interface Booking {
   totalPkr: number;
   status: "pending" | "confirmed" | "cancelled";
   createdAt: string;
+}
+
+/** A draft has no ticket ID until confirmation; totalPkr is always derived. */
+export interface BookingDraft {
+  movieId: Movie["id"];
+  showtimeId: Showtime["id"];
+  seatIds: Seat["id"][];
+  customer: CustomerDetails;
+  paymentMethodId: PaymentMethod["id"] | null;
+  totalPkr: number;
+}
+
+/** Independent ticket snapshot, retained after the draft is cleared or changed. */
+export interface BookingSnapshot extends Booking {
+  status: "confirmed" | "cancelled";
+  movie: Movie;
+  cinema: Cinema;
+  showtime: Showtime;
+  seats: Seat[];
+  paymentMethod: PaymentMethod;
 }

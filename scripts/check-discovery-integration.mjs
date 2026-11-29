@@ -4,15 +4,21 @@ import { readFileSync } from "node:fs";
 import { movies, homeMovies, featuredMovie } from "../data/movies.ts";
 import { showtimes } from "../data/showtimes.ts";
 
-const base = process.env.TEST_BASE_URL ?? "http://localhost:3017";
-const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const base = process.env.TEST_BASE_URL ?? "http://localhost:3022";
+const { chromium } = await import(
+  process.argv[2] ? pathToFileURL(process.argv[2]).href : "playwright"
+);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage({ reducedMotion: "reduce" });
 const errors = [];
 page.on("pageerror", (error) => errors.push(error.message));
 let clickedCards = 0;
 async function open(url, selector) {
-  await page.goto(base + url);
+  await page.goto(base + url, { waitUntil: "networkidle" });
+  await page.waitForFunction(
+    (selector) => document.querySelectorAll(selector).length === 1,
+    selector,
+  );
   await page.locator(selector).waitFor({ state: "visible" });
 }
 async function assertMovie(id) {
@@ -184,7 +190,7 @@ try {
         return Promise.all(images.map((image) => image.decode()));
       });
       await page.screenshot({
-        path: `C:/Users/HS TRADER/.codex/visualizations/phase-2-4-${name}-${width}.png`,
+        path: `artifacts/phase-3.6/phase-2-4-${name}-${width}.png`,
         fullPage: true,
       });
     }
@@ -257,10 +263,11 @@ try {
     base + "/booking/movie-dune?showtimeId=show-dune-aurora-2026-12-05-1400",
   );
   await page
-    .getByRole("heading", { name: "THIS SCENE IS MISSING." })
+    .locator(".booking-seat:enabled")
+    .first()
     .waitFor({ state: "visible" });
   console.log(
-    "PASS invalid movie IDs show shared 404; Phase 3 booking destination is intentionally unfinished",
+    "PASS invalid movie IDs show shared 404; the valid booking destination renders the seat map",
   );
   assert.deepEqual(errors, []);
   console.log("PASS integration complete: no browser runtime errors");

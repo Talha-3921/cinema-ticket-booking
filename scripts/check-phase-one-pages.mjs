@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 
-const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const { chromium } = await import(
+  process.argv[2] ? pathToFileURL(process.argv[2]).href : "playwright"
+);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage();
 const errors = [];
@@ -9,7 +11,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 try {
   for (const width of [375, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const response = await page.goto("http://localhost:3014/about");
+    const response = await page.goto("http://localhost:3022/about");
     assert.equal(response.status(), 200);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.title(), "About | Newxlist");
@@ -43,10 +45,10 @@ try {
         Promise.all(images.map((image) => image.decode())),
       );
     await page.screenshot({
-      path: `C:/Users/HS TRADER/.codex/visualizations/phase-1-4-about-${width}.png`,
+      path: `artifacts/phase-3.6/phase-1-4-about-${width}.png`,
       fullPage: true,
     });
-    const missing = await page.goto("http://localhost:3014/missing-scene");
+    const missing = await page.goto("http://localhost:3022/missing-scene");
     assert.equal(missing.status(), 404);
     assert.ok(
       await page.getByRole("heading", { name: "404", exact: true }).isVisible(),
@@ -87,11 +89,11 @@ try {
         Promise.all(images.map((image) => image.decode())),
       );
     await page.screenshot({
-      path: `C:/Users/HS TRADER/.codex/visualizations/phase-1-4-not-found-${width}.png`,
+      path: `artifacts/phase-3.6/phase-1-4-not-found-${width}.png`,
       fullPage: true,
     });
     await page.getByRole("link", { name: "Back to Home", exact: true }).click();
-    await page.waitForURL("http://localhost:3014/");
+    await page.waitForURL("http://localhost:3022/");
     assert.ok(
       await page
         .getByRole("link", { name: "Book Tickets", exact: true })

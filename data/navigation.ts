@@ -4,7 +4,7 @@ export const navigation = [
   { label: "About", href: "/about", icon: "/assets/icons/nav-about.svg" },
   {
     label: "My Tickets",
-    href: "/my-tickets",
+    href: "/tickets",
     icon: "/assets/icons/nav-ticket.svg",
   },
 ] as const;

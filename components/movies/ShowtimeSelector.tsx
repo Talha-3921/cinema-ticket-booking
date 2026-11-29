@@ -14,6 +14,7 @@ export interface ShowtimeSelectorProps {
   showtimes: readonly Showtime[];
   selection: ShowtimeSelection;
   onChange: (selection: ShowtimeSelection) => void;
+  variant?: "details" | "booking";
 }
 export function ShowtimeSelector({
   movie,
@@ -21,6 +22,7 @@ export function ShowtimeSelector({
   showtimes,
   selection,
   onChange,
+  variant = "details",
 }: ShowtimeSelectorProps) {
   const cinema = cinemas.find((item) => item.id === selection.cinemaId);
   const available = showtimes.filter(
@@ -42,14 +44,18 @@ export function ShowtimeSelector({
     onChange({ ...next, showtimeId: match?.id ?? "" });
   }
   return (
-    <div className="detail-showtimes">
-      <DateSelector
-        value={selection.date}
-        disabled={movie.status === "coming-soon" || !showtimes.length}
-        onChange={(date) => update({ date })}
-      />
+    <div
+      className={`detail-showtimes ${variant === "booking" ? "booking-showtimes" : ""}`}
+    >
       <div className="detail-showtime-bar">
+        {variant === "booking" && (
+          <h2 className="booking-time-heading">Select Showtime</h2>
+        )}
+        {variant === "booking" && (
+          <h2 className="booking-cinema-heading">Select Cinema</h2>
+        )}
         <CinemaSelector
+          variant={variant === "booking" ? "cards" : "select"}
           cinemas={cinemas}
           value={selection.cinemaId}
           onChange={(cinemaId) => {
@@ -79,6 +85,11 @@ export function ShowtimeSelector({
             </button>
           ))}
         </div>
+        <DateSelector
+          value={selection.date}
+          disabled={movie.status === "coming-soon" || !showtimes.length}
+          onChange={(date) => update({ date })}
+        />
         <label className="detail-format">
           <Image
             src="/assets/icons/detail-projector.svg"

@@ -3,6 +3,7 @@ import { Alatsi, Poppins } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { BookingProvider } from "@/context/BookingContext";
 const alatsi = Alatsi({
   weight: "400",
   subsets: ["latin"],
@@ -30,11 +31,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${alatsi.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Navbar />
-        <div id="page-content" tabIndex={-1} className="flex flex-1 flex-col">
-          {children}
-        </div>
-        <Footer />
+        <BookingProvider>
+          <Navbar />
+          <div id="page-content" tabIndex={-1} className="flex flex-1 flex-col">
+            {children}
+          </div>
+          <Footer />
+        </BookingProvider>
       </body>
     </html>
   );

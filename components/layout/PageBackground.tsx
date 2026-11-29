@@ -7,6 +7,7 @@ export interface PageBackgroundProps {
   overlay?: string | false;
   preload?: boolean;
   className?: string;
+  lockOnScroll?: boolean;
 }
 export function PageBackground({
   src,
@@ -15,24 +16,34 @@ export function PageBackground({
   overlay = "linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(0,0,0,.3) 51.481%)",
   preload = false,
   className = "",
+  lockOnScroll = false,
 }: PageBackgroundProps) {
+  const artwork = (
+    <>
+      <Image
+        src={src}
+        alt=""
+        fill
+        sizes="100vw"
+        preload={preload}
+        className="object-cover"
+        style={{ objectPosition: position }}
+      />
+      {overlay && (
+        <div className="absolute inset-0" style={{ background: overlay }} />
+      )}
+    </>
+  );
   return (
     <div className={`relative isolate min-h-screen bg-background ${className}`}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+        className={`pointer-events-none absolute inset-0 -z-10 ${lockOnScroll ? "overflow-clip" : "overflow-hidden"}`}
       >
-        <Image
-          src={src}
-          alt=""
-          fill
-          sizes="100vw"
-          preload={preload}
-          className="object-cover"
-          style={{ objectPosition: position }}
-        />
-        {overlay && (
-          <div className="absolute inset-0" style={{ background: overlay }} />
+        {lockOnScroll ? (
+          <div className="page-background-artwork">{artwork}</div>
+        ) : (
+          artwork
         )}
       </div>
       {children}

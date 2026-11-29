@@ -12,6 +12,7 @@ export default function MoviesPage() {
     <PageBackground
       src="/assets/backgrounds/spider-man.webp"
       preload
+      lockOnScroll
       className="explore-page"
       position="left top"
     >

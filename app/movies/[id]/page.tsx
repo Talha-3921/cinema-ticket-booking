@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { movies } from "@/data/movies";
 import {
@@ -8,6 +9,7 @@ import {
   getCinemasForMovie,
 } from "@/lib/catalog";
 import { MovieDetails } from "@/components/movies/MovieDetails";
+import { MovieLoadingState } from "@/components/movies/MovieLoadingState";
 
 interface MoviePageProps {
   params: Promise<{ id: string }>;
@@ -23,7 +25,15 @@ export async function generateMetadata({
   if (!movie) notFound();
   return { title: movie.title, description: movie.synopsis };
 }
-export default async function MoviePage({ params }: MoviePageProps) {
+export default function MoviePage({ params }: MoviePageProps) {
+  return (
+    <Suspense fallback={<MovieLoadingState label="Loading movie details…" />}>
+      <MovieContent params={params} />
+    </Suspense>
+  );
+}
+
+async function MovieContent({ params }: MoviePageProps) {
   const { id } = await params;
   const movie = getMovieById(id);
   if (!movie) notFound();

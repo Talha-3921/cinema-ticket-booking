@@ -1,5 +1,21 @@
 # Phase 1.1 design system
 
+## Phase 3.5 My Tickets
+
+The canonical /tickets route reuses the Phase 3.4 digital ticket components, with a history variant matching frame 64:5623. MyTicketsClient uses typed Upcoming/Past filters over shared confirmed/cancelled bookings and the reusable ConfirmDialog for guarded mock cancellation. Navigation now targets /tickets; /my-tickets is a compatibility redirect. Measurements, state rules and verification are documented in components/booking/HISTORY.md. Earlier notes that My Tickets is absent are superseded.
+
+## Phase 3.4 Booking Confirmation
+
+Confirmation now reads a confirmed booking by bookingId from the shared context and composes reusable DigitalTicket, BookingId, TicketDetails and TicketQRCode components. Frame 58:5067 measurements, configurable actions, mock QR/print behavior, contact-free session recovery and verification are documented in components/booking/CONFIRMATION.md. MovieCarousel/MovieCard remain shared and exclude the booked movie. My Tickets remains deferred. Earlier notes about Confirmation being absent are superseded.
+
+## Phase 3.3 Checkout
+
+Checkout now reuses PageBackground, Button, BookingSummary and BookingContext. It adds typed controlled form fields and native mock payment radios, inline validation, direct-entry recovery and guarded confirmation to /confirmation?bookingId=<id>. Frame 53:4052 measurements, validation rules, data flow, tests and deferred Confirmation behavior are documented in components/booking/CHECKOUT.md. The route stays a Server Component and has page metadata. Earlier phase notes about Checkout being absent are superseded by this implementation. Confirmation and My Tickets remain deferred.
+
+## Phase 3.2 seat selection
+
+The seat-selection route, six typed booking components and Figma measurements are documented in components/booking/README.md. Existing ShowtimeSelector/CinemaSelector support booking variants while retaining their default Movie Details rendering. Booking pages keep Explore active in the shared Navbar. The root layout and BookingContext remain unchanged. More Like This is omitted from this transactional page as requested. Checkout, Confirmation and My Tickets remain deferred.
+
 ## Phase 2.3 movie details
 
 app/movies/[id]/page.tsx awaits params in both the Server Component and generateMetadata, uses getMovieById, and calls notFound for unknown IDs. generateStaticParams supplies the 15 known mock IDs to Next.js 16 Cache Components. Metadata uses each movie's title and synopsis. No booking destination was created.

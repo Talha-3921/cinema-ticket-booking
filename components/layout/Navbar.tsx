@@ -44,7 +44,12 @@ export function Navbar({ className = "" }: NavbarProps) {
           const active =
             item.href === "/"
               ? pathname === "/"
-              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              : pathname === item.href ||
+                pathname.startsWith(`${item.href}/`) ||
+                (item.href === "/movies" &&
+                  (pathname.startsWith("/booking/") ||
+                    pathname === "/checkout" ||
+                    pathname === "/confirmation"));
           return (
             <Link
               key={item.href}

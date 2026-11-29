@@ -44,10 +44,11 @@ Asia/Karachi (+05:00). Dates use YYYY-MM-DD and times use 24-hour HH:mm. This is
 live availability; do not silently roll dates or claim real reservations/payments.
 Prices are integer PKR. Existing Home IDs and visible Figma metadata must remain stable.
 
-Seat currently has no auditorium or showtime scope. Phase 3 must explicitly scope
-seat availability to the selected session/auditorium instead of sharing occupied
-states across unrelated screenings. No seat data, booking store or booking context
-is implemented. context/, components/booking/ and components/tickets/ are reserved.
+Phase 3.1 now scopes Seat by showtimeId and auditorium. BookingProvider is mounted
+in the root layout and deterministic seat fixtures are provided by lib/seats.ts.
+See context/BOOKING_ARCHITECTURE.md for the typed actions, confirmation snapshots,
+cancellation behavior and future-page integration flow. components/booking/ and
+components/tickets/ remain reserved; no booking pages have been implemented.
 Do not create a backend, database, API or real authentication for this frontend task.
 
 ## Reuse
@@ -110,8 +111,9 @@ desktop geometry, tab, trailer and loading checks.
 
 ## Intentionally unfinished
 
-Phase 3 must implement the booking destination, seat map, customer details,
-checkout, confirmation, ticket handling and any assignment-required mock persistence.
+The remaining Phase 3 work is the booking destination, seat-map UI, customer-details
+UI, checkout, confirmation and ticket-history pages. Shared state exists in memory;
+mock persistence has not been added.
 My Tickets is still an unfinished navigation destination. No new route is authorized
 by this handoff itself. The current booking URL correctly reaches the shared 404
 until the destination is implemented.

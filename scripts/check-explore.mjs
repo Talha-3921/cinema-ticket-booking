@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
-const { chromium } = await import(pathToFileURL(process.argv[2]).href);
+const { chromium } = await import(
+  process.argv[2] ? pathToFileURL(process.argv[2]).href : "playwright"
+);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const page = await browser.newPage();
 const errors = [];
@@ -17,7 +19,7 @@ async function count(expected) {
 try {
   for (const width of [1920, 1280, 768, 375]) {
     await page.setViewportSize({ width, height: width === 1920 ? 1304 : 900 });
-    await page.goto("http://localhost:3015/movies");
+    await page.goto("http://localhost:3022/movies");
     await page.evaluate(() => document.fonts.ready);
     await count(15);
     await page.locator(".explore-heading").waitFor({ state: "visible" });
@@ -72,7 +74,7 @@ try {
         Promise.all(images.map((image) => image.decode())),
       );
     await page.screenshot({
-      path: `C:/Users/HS TRADER/.codex/visualizations/phase-2-2-explore-${width}.png`,
+      path: `artifacts/phase-3.6/phase-2-2-explore-${width}.png`,
       fullPage: true,
     });
     await search.fill("  DUNE  ");
