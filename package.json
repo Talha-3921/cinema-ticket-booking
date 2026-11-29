@@ -6,9 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "verify": "node scripts/run-verification.mjs",
-    "verify:dev": "node scripts/check-instant-navigation.mjs"
+    "lint": "eslint"
   },
   "dependencies": {
     "next": "16.4.6",
