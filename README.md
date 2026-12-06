@@ -1,14 +1,12 @@
 # Newxlist · Cinema Ticket Booking
 
-**CS4032 Web Programming Semester Project · Group 8 · Topic 37**
+**CS4032 Web Programming Semester Project · Group 08 · Topic 37**
 
-| Member | Roll number | Recorded project responsibilities |
+| Member | Roll number | Contributions |
 | --- | --- | --- |
-| Muhammad Talha | 24i-2031 | Phase 1. Atlas and Prisma foundation, schema and seeding, Auth.js, registration, authorization and initial protected routes |
-| Muhammad Saad Arif | 24i-0106 | Phase 2. Database catalog, REST and Server Action CRUD, cinema and showtime administration, and catalog verification |
-| Muhammad Wajid | 24i-2054 | Phase 3. Persistent booking, atomic seat reservations, account tickets, cancellation, admin booking management, integration and documentation |
-
-Group members should confirm this contribution record before submission.
+| Muhammad Talha | 24I-2031 | Atlas and Prisma foundation, schema and seeding, Auth.js, registration, authorization and initial protected routes |
+| Muhammad Saad Arif | 24I-0106 | Database catalog, REST and Server Action CRUD, cinema and showtime administration, and catalog verification |
+| Muhammad Wajid | 24I-2054 | Persistent booking, atomic seat reservations, account tickets, cancellation, admin booking management, integration and documentation |
 
 Newxlist is a university cinema-ticket demonstration. Visitors can explore movies and showtimes. Signed-in users can select seats, create bookings, view their history and print simulated tickets. Administrators manage the catalog and eligible cancellations. The app reserves seats in its demonstration database. Payments, refunds and cinema admission are simulated.
 
@@ -131,7 +129,7 @@ User to Booking, Cinema to Auditorium, Auditorium to Seat and Showtime, and Movi
 
 ## Verification and limits
 
-Final execution results and evidence are recorded locally in `.phase-notes/PHASE_3_WAJID.md` and `.phase-notes/FINAL_COMPLIANCE_REPORT.md`. Verification scripts use local Microsoft Edge via Playwright and can be run in separate terminals against the development server:
+Verification scripts use local Microsoft Edge via Playwright and can be run against the development server:
 
 ```powershell
 npx prisma validate
@@ -151,17 +149,16 @@ node --env-file=.env --import tsx scripts/verify-phase3.mjs
 
 The catalog and booking suites create disposable Atlas records. The registration suite retains one uniquely generated QA account per completed registration. Future demo screenings expire and can be scheduled in the admin UI. QR data is a simulated booking identifier. The printable ticket uses the browser's print or Save as PDF dialog.
 
-Final local verification passed Prisma validation and generation, TypeScript, lint, the production build, and all three development browser and Atlas suites. The production smoke test passed public pages, live catalog loading, sign-in redirects for protected pages and JSON 401 for the anonymous booking API. Authenticated production booking still requires the canonical Auth.js origin in the production environment. The final Atlas counts after test cleanup were 9 users, 15 movies, 13 genres, 3 cinemas, 3 auditoriums, 480 seats, 30 showtimes and zero booking-related rows.
+## Deployment
 
-## Deployment and submission
+Deploy the repository to Vercel using the Next.js preset and `npm run build`. Configure `DATABASE_URL`, `AUTH_SECRET` and the canonical HTTPS `AUTH_URL` in Vercel environment variables. Prepare the MongoDB replica-set database with `prisma db push` and the seed instructions above before using the application.
 
-1. In Atlas Database Access, rotate the previously shared password and provision a least-privilege application credential for an isolated `newxlist` demonstration database. Configure Atlas network access for the deployment.
-2. From a trusted workstation, set the isolated local connection and run `npx prisma db push` and `npx prisma db seed`. Leave `SEED_DEMO_ACCOUNTS` disabled for public deployment. Provision administrator access privately.
-3. In Vercel, link the repository to the intended project with the Next.js preset and `npm run build`. Set `DATABASE_URL`, a freshly generated `AUTH_SECRET`, and the canonical HTTPS `AUTH_URL` in the project's Environment Variables for the target environment.
-4. Deploy to the target environment. From its HTTPS URL, verify the catalog and login, call `GET /api/me`, and confirm and cancel an isolated demonstration booking. Record the deployment URL only after those checks pass.
+## Project links
 
 - [GitHub repository](https://github.com/Talha-3921/cinema-ticket-booking)
-- Semester-project video: pending.
-- Verified full-stack deployment: pending.
+- [Live Vercel deployment](https://cinema-ticket-booking-kohl.vercel.app/)
+- [Final semester-project video](https://drive.google.com/file/d/1HdY2jgTRdNeyGoTRTK0NBqswoBPesw8E/view?usp=sharing)
 
-ChatGPT helped refine requirements and plan verification. Codex implemented and reviewed changes, created documentation and ran local and Atlas integration checks.
+## AI tools
+
+ChatGPT assisted with requirements and verification planning. Codex assisted with implementation, code review, documentation and local integration checks. Group members remain responsible for the submitted project.
