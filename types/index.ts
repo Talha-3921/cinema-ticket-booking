@@ -63,33 +63,19 @@ export interface PaymentMethod {
   kind: "card" | "wallet" | "cash";
   label: string;
 }
-export interface Booking {
+
+export interface TicketSnapshot {
+  movie: Pick<Movie, "id" | "title" | "poster">;
+  cinema: Pick<Cinema, "name">;
+  showtime: Pick<Showtime, "id" | "startsAt" | "timeZone" | "format" | "auditorium">;
+}
+
+export interface TicketBooking extends TicketSnapshot {
   id: string;
-  showtimeId: Showtime["id"];
-  seatIds: Seat["id"][];
-  customer: CustomerDetails;
-  paymentMethodId: PaymentMethod["id"];
-  totalPkr: number;
   status: "pending" | "confirmed" | "cancelled";
   createdAt: string;
-}
-
-/** A draft has no ticket ID until confirmation; totalPkr is always derived. */
-export interface BookingDraft {
-  movieId: Movie["id"];
-  showtimeId: Showtime["id"];
-  seatIds: Seat["id"][];
-  customer: CustomerDetails;
-  paymentMethodId: PaymentMethod["id"] | null;
+  cancelledAt: string | null;
+  canCancel: boolean;
+  seatLabels: string[];
   totalPkr: number;
-}
-
-/** Independent ticket snapshot, retained after the draft is cleared or changed. */
-export interface BookingSnapshot extends Booking {
-  status: "confirmed" | "cancelled";
-  movie: Movie;
-  cinema: Cinema;
-  showtime: Showtime;
-  seats: Seat[];
-  paymentMethod: PaymentMethod;
 }

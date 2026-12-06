@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { Booking } from "@/types";
-import { useBooking } from "@/context/BookingContext";
+import { useEffect, useState, useTransition } from "react";
+import type { TicketBooking } from "@/types";
+import { cancelBookingAction } from "@/app/booking-actions";
 import {
   filterBookingHistory,
   isUpcomingBooking,
@@ -13,9 +13,9 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import { DigitalTicket, type DigitalTicketAction } from "./DigitalTicket";
 
-export function MyTicketsClient() {
-  const { confirmedBookings, cancelledBookings, cancelBooking, isHydrated } =
-    useBooking();
+export function MyTicketsClient({ bookings }: { bookings: TicketBooking[] }) {
+  const [cancelled, setCancelled] = useState<Record<string, TicketBooking>>({});
+  const [busy, startTransition] = useTransition();
   const [filter, setFilter] = useState<BookingHistoryFilter>("upcoming");
   const [now, setNow] = useState<number | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -31,33 +31,36 @@ export function MyTicketsClient() {
       window.removeEventListener("focus", update);
     };
   }, []);
-  const all = [...confirmedBookings, ...cancelledBookings];
+  const all = bookings.map(booking => cancelled[booking.id] ?? booking);
   const visible = now === null ? [] : filterBookingHistory(all, filter, now);
-  const pending = confirmedBookings.find((booking) => booking.id === pendingId);
-  function requestCancellation(booking: Booking) {
+  const pending = all.find((booking) => booking.id === pendingId);
+  function requestCancellation(booking: TicketBooking) {
+    if (busy) return;
     setPendingId(booking.id);
   }
   function confirmCancellation() {
-    if (!pending) return;
-    if (!isUpcomingBooking(pending, Date.now())) {
-      setFeedback(
-        "This showtime has already started and can no longer be cancelled.",
-      );
-      setNow(Date.now());
-    } else {
-      cancelBooking(pending.id);
-      setFeedback(
-        `Booking ${pending.id} cancelled. Your mock seats have been released. Find the cancelled ticket under Past. No real refund was processed.`,
-      );
-    }
+    if (!pending || busy) return;
     setPendingId(null);
+    startTransition(async () => {
+      try {
+        const result = await cancelBookingAction(pending.id);
+        if (!result.booking) {
+          setFeedback(result.error ?? "Unable to cancel this booking.");
+          return;
+        }
+        const booking = result.booking;
+        setCancelled(current => ({ ...current, [booking.id]: booking }));
+        setFeedback("Booking cancelled and seats released. The booking is in Past. No refund was processed.");
+      } catch {
+        setFeedback("The request was interrupted. Refresh your tickets to check the latest status.");
+      }
+    });
   }
   return (
     <main className="tickets-content">
       <header className="tickets-heading">
         <h1>MY TICKETS</h1>
         <p>Your upcoming and past bookings.</p>
-        <p className="text-sm">Account ticket history will be available when persistent booking is enabled.</p>
       </header>
       <div className="tickets-main">
         <FilterTabs<BookingHistoryFilter>
@@ -72,11 +75,11 @@ export function MyTicketsClient() {
           className="tickets-filters"
         />
         <p role="status" className="tickets-feedback">
-          {feedback}
+          {busy ? "Cancelling booking…" : feedback}
         </p>
-        {!isHydrated || now === null ? (
+        {now === null ? (
           <p role="status" className="tickets-empty">
-            Loading your mock tickets…
+            Loading your tickets…
           </p>
         ) : visible.length ? (
           <div className="tickets-list">
@@ -107,7 +110,7 @@ export function MyTicketsClient() {
                   statusLabel={
                     booking.status === "cancelled"
                       ? "CANCELLED — no real refund processed"
-                      : filter === "past"
+                      : booking.status === "pending" ? "PENDING" : filter === "past"
                         ? "PAST SHOWTIME"
                         : undefined
                   }
@@ -137,7 +140,7 @@ export function MyTicketsClient() {
         title="Cancel this booking?"
         description={
           pending
-            ? `Cancel your mock booking for ${pending.movie.title}? Your locally reserved seats will be released. No real refund is processed.`
+            ? `Cancel your booking for ${pending.movie.title}? Your seats will be released. No refund is processed.`
             : "This booking is no longer available."
         }
         confirmLabel="Confirm Cancellation"

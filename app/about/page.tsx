@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "Learn about Newxlist, a university frontend project exploring movie discovery, seat selection and digital cinema tickets with mock data.",
+    "Learn about Newxlist, a university project for movie discovery, database-backed seat reservations and simulated cinema tickets.",
 };
 
 const features = [
@@ -18,7 +18,7 @@ const features = [
   {
     title: "Seat selection",
     description:
-      "The mock booking flow lets you choose a cinema, showtime and available seats before reviewing your booking.",
+      "Choose a cinema, showtime and available seats before confirming your reservation in the demonstration database.",
   },
   {
     title: "Digital tickets",
@@ -73,13 +73,13 @@ export default function About() {
               className="mt-10 rounded-control border border-card-border bg-card p-5 font-sans text-sm leading-7 text-white/80"
             >
               <p className="font-medium text-white">
-                A university frontend project
+                A university semester project
               </p>
               <p className="mt-2">
-                Created for CS4032 Web Programming, Assignment 3, Topic 37:
-                Cinema Ticket Booking. This application uses mock data. Booking
-                and ticket features are simulated; no real reservations,
-                payments or authentication are provided.
+                Created for CS4032 Web Programming, Group 8, Topic 37 Cinema
+                Ticket Booking. Your account and reservations are saved in the
+                demonstration database. Payments, refunds and cinema admission
+                are simulated.
               </p>
             </aside>
           </div>

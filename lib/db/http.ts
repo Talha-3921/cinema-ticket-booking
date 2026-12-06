@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authorizeApi } from "@/lib/auth-user";
 import { CatalogError, describeError, missing } from "./core";
 import { publicId } from "./contracts";
+import type { Role } from "@prisma/client";
 
 export function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const result = schema.safeParse(input);
@@ -30,16 +31,32 @@ export function api(work: () => Promise<unknown>, status = 200) {
 export function adminApi(work: () => Promise<unknown>, status = 200) {
   return respond(work, status, true);
 }
+type ApiAccount = { id: string; name: string; email: string; role: Role };
+export function authenticatedApi(work: (user: ApiAccount) => Promise<Response>, adminOnly = false) {
+  return safeResponse(async () => {
+    const result = await authorizeApi(adminOnly);
+    if (result.error) return result.error;
+    return work(result.user);
+  });
+}
+export function apiJson(body: unknown, status = 200) {
+  return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+}
 async function respond(work: () => Promise<unknown>, status: number, admin: boolean) {
-  try {
+  return safeResponse(async () => {
     if (admin) {
       const result = await authorizeApi(true);
       if (result.error) return result.error;
     }
-    return Response.json(await work(), { status, headers: { "Cache-Control": "no-store" } });
+    return apiJson(await work(), status);
+  });
+}
+async function safeResponse(work: () => Promise<Response>) {
+  try {
+    return await work();
   } catch (error) {
     const safe = describeError(error);
-    return Response.json({ error: safe.message }, { status: safe.status });
+    return apiJson({ error: safe.message }, safe.status);
   }
 }
 export type IdContext = { params: Promise<{ id: string }> };

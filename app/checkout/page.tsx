@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireUser } from "@/lib/auth-user";
 import { PageBackground } from "@/components/layout/PageBackground";
-import { BookingSummary } from "@/components/booking/BookingSummary";
+import { CheckoutClient } from "@/components/booking/CheckoutClient";
 import { Button } from "@/components/ui/Button";
 import { findMovie } from "@/lib/db/movies";
 import { findShowtime, previewSeats } from "@/lib/db/showtimes";
-import { publicId, objectId } from "@/lib/db/contracts";
+import { publicId } from "@/lib/db/contracts";
+import { bookingSeatsInput } from "@/lib/booking-input";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -21,27 +22,24 @@ export default function CheckoutPage({ searchParams }: PageProps<"/checkout">) {
       className="checkout-page"
     >
       <Suspense fallback={<p role="status" className="account-status">Loading checkout…</p>}>
-        <CheckoutPreview searchParams={searchParams} />
+        <CheckoutContent searchParams={searchParams} />
       </Suspense>
     </PageBackground>
   );
 }
 
-async function CheckoutPreview({ searchParams }: Pick<PageProps<"/checkout">, "searchParams">) {
-  await requireUser("/checkout");
+async function CheckoutContent({ searchParams }: Pick<PageProps<"/checkout">, "searchParams">) {
   const query = await searchParams;
   const id = publicId.safeParse(query.showtimeId);
-  const ids = typeof query.seats === "string" && query.seats.length <= 4000 ? [...new Set(query.seats.split(","))] : [];
-  const showtime = id.success && ids.length && ids.every(value => objectId.safeParse(value).success) ? await findShowtime(id.data) : null;
+  const seatSelection = bookingSeatsInput.safeParse(typeof query.seats === "string" && query.seats.length <= 4000 ? query.seats.split(",") : []);
+  const ids = seatSelection.success ? seatSelection.data : [];
+  const user = await requireUser("/checkout");
+  const showtime = id.success && ids.length ? await findShowtime(id.data) : null;
   const [movie, available] = showtime ? await Promise.all([findMovie(showtime.movieId), previewSeats(showtime.id)]) : [null, []];
   const seats = available.filter(seat => ids.includes(seat.id) && seat.status === "available");
   if (!showtime || !movie || !seats.length || seats.length !== ids.length) return (
-    <main className="checkout-recovery"><h1>CHOOSE YOUR SEATS FIRST</h1><p>Choose available seats for a future screening.</p><Button href="/movies">Browse Movies</Button></main>
+    <main className="checkout-recovery"><h1>CHOOSE YOUR SEATS FIRST</h1><p>Choose available seats for a future screening.</p><Button href={showtime ? "/booking/" + showtime.movieId + "?showtimeId=" + showtime.id : "/movies"}>{showtime ? "Choose Seats" : "Browse Movies"}</Button></main>
   );
-  return <main className="checkout-layout">
-    <section className="checkout-customer-panel"><h1 id="checkout-heading">COMPLETE YOUR BOOKING</h1>
-      <p className="account-message" role="status">Checkout is a preview. Reservations and payments are disabled until persistent booking is implemented.</p>
-    </section>
-    <BookingSummary movie={movie} cinema={showtime.cinema} showtime={showtime} selectedSeats={seats} totalPkr={showtime.pricePkr * seats.length} />
-  </main>;
+  return <CheckoutClient key={showtime.id + ":" + ids.join(",")} movie={movie} cinema={showtime.cinema} showtime={showtime} seats={seats}
+    initialCustomer={{ fullName: user.name, email: user.email, phone: "" }} />;
 }

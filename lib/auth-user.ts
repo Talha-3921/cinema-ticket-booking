@@ -27,7 +27,8 @@ export async function requireAdmin(path = "/admin") {
 
 export async function authorizeApi(adminOnly = false) {
   const user = await getCurrentUser();
-  if (!user) return { error: Response.json({ error: "Unauthorized" }, { status: 401 }) };
-  if (adminOnly && user.role !== "ADMIN") return { error: Response.json({ error: "Forbidden" }, { status: 403 }) };
+  const headers = { "Cache-Control": "private, no-store" };
+  if (!user) return { error: Response.json({ error: "Unauthorized" }, { status: 401, headers }) };
+  if (adminOnly && user.role !== "ADMIN") return { error: Response.json({ error: "Forbidden" }, { status: 403, headers }) };
   return { user };
 }

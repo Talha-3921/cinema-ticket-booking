@@ -1,0 +1,774 @@
+{
+  "info": {
+    "name": "Newxlist cinema API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Sign in at the same base URL in a browser. Import only that site's Auth.js session cookie into Postman's local cookie jar with Postman Interceptor or the Cookies manager. Include numbered chunks if present. HTTPS uses a secure cookie, so keep the origin and protocol identical. Select a matching USER or ADMIN session, verify it with GET /api/me, and clear the jar when switching roles. Never sync or export live cookies. Identifier and date variables must reference records from your demo environment. Unexpected failures use 500 with an error message."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "movieId",
+      "value": "movie-dune"
+    },
+    {
+      "key": "cinemaId",
+      "value": ""
+    },
+    {
+      "key": "auditoriumId",
+      "value": ""
+    },
+    {
+      "key": "showtimeId",
+      "value": ""
+    },
+    {
+      "key": "showDate",
+      "value": ""
+    },
+    {
+      "key": "seatId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Public catalog",
+      "item": [
+        {
+          "name": "GET /api/auth/session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "session"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200. Returns the currently signed-in session if present."
+          }
+        },
+        {
+          "name": "GET /api/movies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies?q=Dune&genre=Thriller&language=English&status=now-showing&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "movies"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Dune"
+                },
+                {
+                  "key": "genre",
+                  "value": "Thriller"
+                },
+                {
+                  "key": "language",
+                  "value": "English"
+                },
+                {
+                  "key": "status",
+                  "value": "now-showing"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Public access. Expected HTTP 200, 400. "
+          }
+        },
+        {
+          "name": "GET /api/movies/{{movieId}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "movies",
+                "{{movieId}}"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200, 400, 404. "
+          }
+        },
+        {
+          "name": "GET /api/genres",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/genres",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "genres"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200. "
+          }
+        },
+        {
+          "name": "GET /api/cinemas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cinemas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cinemas"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200. "
+          }
+        },
+        {
+          "name": "GET /api/cinemas/{{cinemaId}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cinemas",
+                "{{cinemaId}}"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200, 400, 404. "
+          }
+        },
+        {
+          "name": "GET /api/cinemas/{{cinemaId}}/auditoriums",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}/auditoriums",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cinemas",
+                "{{cinemaId}}",
+                "auditoriums"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200, 400, 404. "
+          }
+        },
+        {
+          "name": "GET /api/showtimes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes?movieId={{movieId}}&cinemaId={{cinemaId}}&date={{showDate}}&page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "showtimes"
+              ],
+              "query": [
+                {
+                  "key": "movieId",
+                  "value": "{{movieId}}"
+                },
+                {
+                  "key": "cinemaId",
+                  "value": "{{cinemaId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{showDate}}"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Public access. Expected HTTP 200, 400. "
+          }
+        },
+        {
+          "name": "GET /api/showtimes/{{showtimeId}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "showtimes",
+                "{{showtimeId}}"
+              ],
+              "query": []
+            },
+            "description": "Public access. Expected HTTP 200, 400, 404. "
+          }
+        }
+      ]
+    },
+    {
+      "name": "Account and bookings",
+      "item": [
+        {
+          "name": "GET /api/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ],
+              "query": []
+            },
+            "description": "Authenticated access. Expected HTTP 200, 401. "
+          }
+        },
+        {
+          "name": "GET /api/showtimes/{{showtimeId}}/seats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/seats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "showtimes",
+                "{{showtimeId}}",
+                "seats"
+              ],
+              "query": []
+            },
+            "description": "Authenticated access. Expected HTTP 200, 400, 401, 404. "
+          }
+        },
+        {
+          "name": "GET /api/bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?page=1&limit=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Authenticated owner access. Expected HTTP 200, 400, 401. "
+          }
+        },
+        {
+          "name": "POST /api/bookings",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": []
+            },
+            "description": "Authenticated access. Expected HTTP 201, 200, 400, 401, 404, 409. For retries, replace the random variable with the same explicit UUID on every attempt.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"showtimeId\": \"{{showtimeId}}\",\n  \"seatIds\": [\n    \"{{seatId}}\"\n  ],\n  \"requestId\": \"{{$guid}}\",\n  \"customer\": {\n    \"fullName\": \"Example Customer\",\n    \"email\": \"customer@example.test\",\n    \"phone\": \"03001234567\"\n  },\n  \"paymentMethodId\": \"payment-cash\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/bookings/{{bookingId}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Authenticated owner access. Expected HTTP 200, 400, 401, 404. "
+          }
+        },
+        {
+          "name": "PATCH /api/bookings/{{bookingId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Owner or administrator access. Expected HTTP 200, 400, 401, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"cancelled\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/bookings/{{bookingId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{bookingId}}"
+              ],
+              "query": []
+            },
+            "description": "Owner or administrator access. Expected HTTP 200, 400, 401, 404, 409. Cancels, releases seats and retains historical data."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        {
+          "name": "GET /api/admin/stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "stats"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 401, 403. "
+          }
+        },
+        {
+          "name": "GET /api/admin/bookings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/bookings?q=&status=CONFIRMED&page=1&limit=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": "CONFIRMED"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403. "
+          }
+        },
+        {
+          "name": "POST /api/movies",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "movies"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 201, 400, 401, 403, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evening Feature\",\n  \"genres\": [\n    \"Drama\"\n  ],\n  \"language\": \"English\",\n  \"durationMinutes\": 95,\n  \"year\": 2026,\n  \"status\": \"now-showing\",\n  \"audienceRating\": 7,\n  \"ageRating\": \"PG\",\n  \"synopsis\": \"A university demonstration movie.\",\n  \"tagline\": \"One night in the city\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/movies/{{movieId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "movies",
+                "{{movieId}}"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"featured\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/movies/{{movieId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "movies",
+                "{{movieId}}"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403, 404, 409. "
+          }
+        },
+        {
+          "name": "POST /api/cinemas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cinemas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cinemas"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 201, 400, 401, 403, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Screening Room\",\n  \"city\": \"Islamabad\",\n  \"location\": \"City Centre\",\n  \"address\": \"Main Street\",\n  \"supportedFormats\": [\n    \"2D\"\n  ],\n  \"auditorium\": {\n    \"name\": \"Screen One\",\n    \"rows\": 8,\n    \"seatsPerRow\": 12\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/cinemas/{{cinemaId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cinemas",
+                "{{cinemaId}}"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Updated location\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/cinemas/{{cinemaId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cinemas",
+                "{{cinemaId}}"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403, 404, 409. "
+          }
+        },
+        {
+          "name": "POST /api/showtimes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "showtimes"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 201, 400, 401, 403, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"cinemaId\": \"{{cinemaId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"date\": \"{{showDate}}\",\n  \"time\": \"18:30\",\n  \"format\": \"2D\",\n  \"pricePkr\": 900\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /api/showtimes/{{showtimeId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "showtimes",
+                "{{showtimeId}}"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403, 404, 409. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePkr\": 950\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/showtimes/{{showtimeId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "showtimes",
+                "{{showtimeId}}"
+              ],
+              "query": []
+            },
+            "description": "Administrator access. Expected HTTP 200, 400, 401, 403, 404, 409. "
+          }
+        }
+      ]
+    }
+  ]
+}

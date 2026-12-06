@@ -37,7 +37,7 @@ export function Footer({ className = "" }: FooterProps) {
           </nav>
         </div>
         <div className="mt-4 flex flex-wrap justify-between gap-2 text-[12px] leading-5 text-muted">
-          <p>© 2026 Newxlist. CS4032 Assignment 3 · Topic 37.</p>
+          <p>© 2026 Newxlist. CS4032 Semester Project · Group 8 · Topic 37.</p>
           <p>
             Student project. Demonstration only; no real tickets or payments.
           </p>

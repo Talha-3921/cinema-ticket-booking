@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth-user";
-import { adminStats, recentBookings } from "@/lib/db/admin";
-import { AdminHeader, BookingTable, Pages } from "@/components/admin/AdminUI";
+import { adminBookings } from "@/lib/db/bookings";
+import { adminBookingQuery } from "@/lib/booking-input";
+import { AdminHeader, DataTable, EmptyState, Pages, StatusBadge } from "@/components/admin/AdminUI";
+import { CancelBookingButton } from "@/components/admin/CancelBookingButton";
 
 export const metadata = { title: "Booking Administration" };
 export default function Bookings(props: PageProps<"/admin/bookings">) {
@@ -10,10 +12,30 @@ export default function Bookings(props: PageProps<"/admin/bookings">) {
 
 async function BookingsContent({ searchParams }: PageProps<"/admin/bookings">) {
   await requireAdmin("/admin/bookings");
-  const raw = Number((await searchParams).page);
-  const page = Number.isInteger(raw) && raw > 0 && raw <= 10000 ? raw : 1;
-  const [bookings, stats] = await Promise.all([recentBookings((page - 1) * 25), adminStats()]);
+  const raw = await searchParams;
+  const parsed = adminBookingQuery.safeParse({ q: raw.q, status: raw.status || undefined, page: raw.page });
+  const filters = parsed.success ? parsed.data : adminBookingQuery.parse({});
+  const { data, pagination } = await adminBookings(filters);
+  const format = new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" });
   return <><AdminHeader title="BOOKINGS." description="Review database ticket records and their simulated booking values." />
-    <BookingTable rows={bookings} /><Pages path="/admin/bookings" page={page} pages={Math.ceil(stats.bookings / 25)} />
+    <form action="/admin/bookings" className="admin-toolbar">
+      <label>Search bookings<input name="q" type="search" defaultValue={filters.q} placeholder="Reference, name or email" maxLength={120} /></label>
+      <label>Status<select name="status" defaultValue={filters.status ?? ""}>
+        <option value="">All statuses</option><option value="CONFIRMED">Confirmed</option><option value="CANCELLED">Cancelled</option><option value="PENDING">Pending</option>
+      </select></label>
+      <button className="admin-button" type="submit">Apply filters</button>
+    </form>
+    {data.length ? <DataTable title="Bookings" columns={["Reference", "Customer", "Screening", "Seats", "Total", "Status", "Manage"]}>
+      {data.map(row => <tr key={row.id}>
+        <td data-label="Reference">{row.id}</td>
+        <td data-label="Customer"><div>{row.customer.fullName}<small>{row.customer.email}</small><small>{row.customer.phone}</small></div></td>
+        <td data-label="Screening"><div>{row.movie.title}<small>{row.cinema.name} · {row.showtime.auditorium}</small><small>{format.format(new Date(row.showtime.startsAt))}</small></div></td>
+        <td data-label="Seats">{row.seatLabels.join(", ") || "—"}</td>
+        <td data-label="Total">PKR {row.totalPkr.toLocaleString("en-PK")}</td>
+        <td data-label="Status"><StatusBadge value={row.status.toUpperCase()} /></td>
+        <td data-label="Manage">{row.canCancel ? <CancelBookingButton id={row.id} /> : "—"}</td>
+      </tr>)}
+    </DataTable> : <EmptyState>No bookings match these filters.</EmptyState>}
+    <Pages path="/admin/bookings" page={pagination.page} pages={pagination.pages} filters={{ q: filters.q ?? "", status: filters.status ?? "" }} />
   </>;
 }

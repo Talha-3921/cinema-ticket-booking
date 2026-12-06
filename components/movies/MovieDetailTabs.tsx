@@ -129,7 +129,7 @@ export function MovieDetailTabs({
               .{" "}
               {movie.status === "coming-soon"
                 ? "Coming soon."
-                : "Now showing in the mock schedule."}
+                : "Now showing. See Showtimes for available screenings."}
             </p>
           )}
           {tab === "Cast & Crew" &&

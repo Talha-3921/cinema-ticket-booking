@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
-import type { Booking } from "@/types";
-import { resolveTicket } from "@/lib/ticket";
+import type { TicketBooking } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { BookingId } from "./BookingId";
 import { TicketDetails } from "./TicketDetails";
@@ -16,10 +15,10 @@ export type DigitalTicketAction = {
 } & (
   | { kind: "print" }
   | { kind: "link"; href: string }
-  | { kind: "button"; onClick: (booking: Booking) => void }
+  | { kind: "button"; onClick: (booking: TicketBooking) => void }
 );
 export interface DigitalTicketProps {
-  booking: Booking;
+  booking: TicketBooking;
   actions?: readonly DigitalTicketAction[];
   variant?: "confirmation" | "history";
   statusLabel?: string;
@@ -30,7 +29,7 @@ export function DigitalTicket({
   variant = "confirmation",
   statusLabel,
 }: DigitalTicketProps) {
-  const ticket = resolveTicket(booking);
+  const ticket = booking;
   const ref = useRef<HTMLElement>(null);
   const headingId = useId();
   const [printFeedback, setPrintFeedback] = useState("");
@@ -61,12 +60,6 @@ export function DigitalTicket({
     );
     window.print();
   }
-  if (!ticket)
-    return (
-      <p role="status">
-        This ticket is unavailable. Choose another confirmed booking.
-      </p>
-    );
   const controls = !!actions.length && (
     <div className="digital-ticket-actions" data-action-count={actions.length}>
       {actions.map((action) =>
@@ -123,11 +116,11 @@ export function DigitalTicket({
         <TicketQRCode
           key={`${booking.id}:${booking.status}`}
           bookingId={booking.id}
-          cancelled={booking.status === "cancelled"}
+          cancelled={booking.status !== "confirmed"}
         />
         {variant === "history" && controls}
         <p className="ticket-print-disclaimer">
-          University frontend project — simulated ticket only. No real cinema
+          University demonstration project. Simulated ticket only. No real cinema
           entry or payment.
         </p>
       </article>

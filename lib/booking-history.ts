@@ -1,8 +1,8 @@
-import type { BookingSnapshot } from "@/types";
+import type { TicketBooking } from "@/types";
 
 export type BookingHistoryFilter = "upcoming" | "past";
 export function isUpcomingBooking(
-  booking: BookingSnapshot,
+  booking: TicketBooking,
   now: number,
 ): boolean {
   return (
@@ -11,10 +11,10 @@ export function isUpcomingBooking(
   );
 }
 export function filterBookingHistory(
-  bookings: readonly BookingSnapshot[],
+  bookings: readonly TicketBooking[],
   filter: BookingHistoryFilter,
   now: number,
-): BookingSnapshot[] {
+): TicketBooking[] {
   return bookings
     .filter(
       (booking) => isUpcomingBooking(booking, now) === (filter === "upcoming"),

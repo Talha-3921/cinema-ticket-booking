@@ -1,33 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useBooking } from "@/context/BookingContext";
-import { getRelatedMovies } from "@/lib/catalog";
+import type { Movie, TicketBooking } from "@/types";
 import { Button } from "@/components/ui/Button";
 import { MovieCarousel } from "@/components/movies/MovieCarousel";
 import { DigitalTicket } from "./DigitalTicket";
 
 export interface ConfirmationClientProps {
-  bookingId?: string;
+  booking?: TicketBooking;
+  related?: Movie[];
 }
-export function ConfirmationClient({ bookingId }: ConfirmationClientProps) {
-  const { confirmedBookings, isHydrated } = useBooking();
-  const booking = confirmedBookings.find((item) => item.id === bookingId);
-  if (!isHydrated)
-    return (
-      <main className="confirmation-recovery" role="status">
-        <p>Loading your mock ticket…</p>
-      </main>
-    );
+export function ConfirmationClient({ booking, related = [] }: ConfirmationClientProps) {
   if (!booking)
     return (
       <main className="confirmation-recovery">
         <h1>NO CONFIRMED TICKET FOUND</h1>
         <p>
-          Complete a booking first, or return from Checkout with its booking ID.
-          Mock tickets are kept in memory during your current visit.
+          Complete a booking or use My Tickets to find tickets for your account.
         </p>
-        <Button href="/movies">Browse Movies</Button>
+        <Button href="/tickets">My Tickets</Button>
       </main>
     );
   return (
@@ -40,13 +31,13 @@ export function ConfirmationClient({ bookingId }: ConfirmationClientProps) {
           height={100}
           preload
         />
-        <h1>BOOKING CONFIRMED</h1>
-        <p>Your movie ticket is ready!</p>
+        <h1>{booking.status === "confirmed" ? "BOOKING CONFIRMED" : "BOOKING CANCELLED"}</h1>
+        <p>{booking.status === "confirmed" ? "Your movie ticket is ready!" : "This booking remains in your ticket history."}</p>
       </header>
       <DigitalTicket
         booking={booking}
         actions={[
-          { id: "download", label: "Download Ticket", kind: "print" },
+          ...(booking.status === "confirmed" ? [{ id: "download", label: "Download Ticket", kind: "print" as const }] : []),
           {
             id: "history",
             label: "View My Tickets",
@@ -56,12 +47,12 @@ export function ConfirmationClient({ bookingId }: ConfirmationClientProps) {
           },
         ]}
       />
-      <MovieCarousel
+      {!!related.length && <MovieCarousel
         title="MORE LIKE THIS"
-        movies={getRelatedMovies(booking.movie.id)}
+        movies={related}
         movieHrefBase="/movies"
         className="confirmation-related"
-      />
+      />}
     </main>
   );
 }

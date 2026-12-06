@@ -1,13 +1,11 @@
 import Image from "next/image";
-import type { Booking } from "@/types";
-import { resolveTicket } from "@/lib/ticket";
+import type { TicketBooking } from "@/types";
 
 export interface TicketDetailsProps {
-  booking: Booking;
+  booking: TicketBooking;
 }
 export function TicketDetails({ booking }: TicketDetailsProps) {
-  const ticket = resolveTicket(booking);
-  if (!ticket) return null;
+  const ticket = booking;
   const date = new Date(ticket.showtime.startsAt);
   const rows = [
     { label: "Movie", value: ticket.movie.title, icon: "movie", size: 22 },

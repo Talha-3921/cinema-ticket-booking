@@ -3,10 +3,11 @@ import { hash } from "bcryptjs";
 import { movies, featuredMovie } from "../data/movies";
 import { cinemas } from "../data/cinemas";
 import { showtimes } from "../data/showtimes";
-import { seatRows, seatsPerRow } from "../lib/seats";
 
 const prisma = new PrismaClient();
 const dayMs = 86_400_000;
+const seatRows = "ABCDEFGHIJ".split("");
+const seatsPerRow = 16;
 
 async function seed() {
   const url = new URL(process.env.DATABASE_URL ?? "");

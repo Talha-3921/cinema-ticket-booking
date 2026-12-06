@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Cinema, Movie, Seat, Showtime } from "@/types";
 import { MovieMetadata } from "@/components/movies/MovieMetadata";
@@ -29,6 +29,17 @@ export function SeatSelectionClient({
 }: SeatSelectionClientProps) {
   const router = useRouter();
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  useEffect(() => {
+    function refresh() {
+      if (document.visibilityState === "visible") router.refresh();
+    }
+    const timer = window.setInterval(refresh, 20000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [router]);
   const [selection, setSelection] = useState<ShowtimeSelection>({
     cinemaId: initialShowtime.cinemaId,
     date: initialShowtime.date,
@@ -67,7 +78,8 @@ export function SeatSelectionClient({
         <h1>{movie.title.toUpperCase()}</h1>
         <p>{movie.tagline}</p>
         <MovieMetadata movie={movie} />
-        <p>Seat preview only. Reservations are unavailable in this phase.</p>
+        <p>Seats are reserved when you confirm your booking.</p>
+        {ready && selectedIds.length > selectedSeats.length && <p role="status">Some selected seats are now occupied. Review your selection.</p>}
       </header>
       <section
         className="booking-selection-controls"
@@ -120,7 +132,7 @@ export function SeatSelectionClient({
           className="booking-proceed"
           disabled={!canProceed}
           onClick={() => {
-            if (canProceed && showtime) router.push("/checkout?" + new URLSearchParams({ showtimeId: showtime.id, seats: selectedIds.join(",") }));
+            if (canProceed && showtime) router.push("/checkout?" + new URLSearchParams({ showtimeId: showtime.id, seats: selectedSeats.map(seat => seat.id).join(",") }));
           }}
         >
           Proceed to Booking

@@ -34,7 +34,7 @@ export function Pages({ path, page, pages, filters }: { path: string; page: numb
   </nav>;
 }
 export function BookingTable({ rows }: { rows: { publicId: string; status: string; totalPkr: number; createdAt: Date; showtime: { movie: { title: string } } }[] }) {
-  if (!rows.length) return <EmptyState>No bookings recorded yet. Persistent booking arrives in Phase 3.</EmptyState>;
+  if (!rows.length) return <EmptyState>No bookings recorded yet.</EmptyState>;
   const format = new Intl.DateTimeFormat("en-PK", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" });
   return <DataTable title="Bookings" columns={["Reference", "Film", "Status", "Simulated value", "Created (Karachi)"]}>
     {rows.map(row => <tr key={row.publicId}><td data-label="Reference">{row.publicId}</td><td data-label="Film">{row.showtime.movie.title}</td>

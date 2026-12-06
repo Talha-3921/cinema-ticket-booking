@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { PageBackground } from "@/components/layout/PageBackground";
 import { ConfirmationClient } from "@/components/booking/ConfirmationClient";
 import { requireUser } from "@/lib/auth-user";
+import { ownBooking } from "@/lib/db/bookings";
+import { publicId } from "@/lib/db/contracts";
+import { findMovie, relatedMovies } from "@/lib/db/movies";
 
 export const metadata: Metadata = {
   title: "Booking Confirmation",
@@ -38,10 +41,11 @@ export default function ConfirmationPage({
 async function ConfirmedBooking({ searchParams }: ConfirmationPageProps) {
   const { bookingId } = await searchParams;
   const path = typeof bookingId === "string" ? "/confirmation?bookingId=" + encodeURIComponent(bookingId) : "/confirmation";
-  await requireUser(path);
-  return (
-    <ConfirmationClient
-      bookingId={typeof bookingId === "string" ? bookingId : undefined}
-    />
-  );
+  const user = await requireUser(path);
+  const id = publicId.safeParse(bookingId);
+  const booking = id.success ? await ownBooking(user.id, id.data) : null;
+  if (!booking || booking.status === "pending") return <ConfirmationClient />;
+  const movie = await findMovie(booking.movie.id);
+  const related = movie ? await relatedMovies(movie.id, movie.genres) : [];
+  return <ConfirmationClient booking={booking} related={related} />;
 }

@@ -4,7 +4,6 @@ import { Alatsi, Poppins } from "next/font/google";
 import "./globals.css";
 import { SessionNavbar } from "@/components/layout/SessionNavbar";
 import { Footer } from "@/components/layout/Footer";
-import { BookingProvider } from "@/context/BookingContext";
 const alatsi = Alatsi({
   weight: "400",
   subsets: ["latin"],
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | Newxlist",
   },
   description:
-    "Explore cinema listings and a demonstration ticket booking experience. CS4032 Assignment 3, Topic 37: Cinema Ticket Booking.",
+    "Explore cinema listings and a demonstration ticket booking experience. CS4032 Semester Project, Group 8, Topic 37.",
 };
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -32,13 +31,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${alatsi.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <BookingProvider persistMockTickets={false}>
-          <Suspense fallback={<div className="site-navbar" aria-hidden="true" />}><SessionNavbar /></Suspense>
-          <div id="page-content" tabIndex={-1} className="flex flex-1 flex-col">
-            {children}
-          </div>
-          <Footer />
-        </BookingProvider>
+        <Suspense fallback={<div className="site-navbar" aria-hidden="true" />}><SessionNavbar /></Suspense>
+        <div id="page-content" tabIndex={-1} className="flex flex-1 flex-col">
+          {children}
+        </div>
+        <Footer />
       </body>
     </html>
   );

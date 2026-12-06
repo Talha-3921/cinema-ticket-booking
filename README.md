@@ -1,44 +1,46 @@
-# Cinema Ticket Booking — Newxlist
+# Newxlist · Cinema Ticket Booking
 
-| Assignment detail | Value                      |
-| ----------------- | -------------------------- |
-| Course            | **CS4032 Web Programming** |
-| Assignment        | **Assignment 3**           |
-| Topic number      | **37**                     |
-| Topic title       | **Cinema Ticket Booking**  |
-| Group number      | **8**                      |
+**CS4032 Web Programming Semester Project · Group 8 · Topic 37**
 
-## Group members and contributions
+| Member | Roll number | Recorded project responsibilities |
+| --- | --- | --- |
+| Muhammad Talha | 24i-2031 | Phase 1. Atlas and Prisma foundation, schema and seeding, Auth.js, registration, authorization and initial protected routes |
+| Muhammad Saad Arif | 24i-0106 | Phase 2. Database catalog, REST and Server Action CRUD, cinema and showtime administration, and catalog verification |
+| Muhammad Wajid | 24i-2054 | Phase 3. Persistent booking, atomic seat reservations, account tickets, cancellation, admin booking management, integration and documentation |
 
-The development plan was divided into three phases. The table below records the assigned responsibilities; members should confirm that these accurately reflect their actual contributions before submission.
+Group members should confirm this contribution record before submission.
 
-| Member | Name               | Roll number | Assigned contribution                                                                                                                                 |
-| ------ | ------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | Muhammad Talha     | 24i-2031    | Phase 1 — Project architecture, asset organization, reusable UI components, shared layout, navbar, footer, Home, About, 404 and loading states.       |
-| 2      | Muhammad Saad Arif | 24i-0106    | Phase 2 — Typed mock data, Explore, search and filtering, dynamic movie details, cinema/date/showtime selection and discovery integration.            |
-| 3      | Muhammad Wajid     | 24i-2054    | Phase 3 — Booking state, interactive seat selection, checkout validation, digital ticket confirmation, booking history and final integration testing. |
+Newxlist is a university cinema-ticket demonstration. Visitors can explore movies and showtimes. Signed-in users can select seats, create bookings, view their history and print simulated tickets. Administrators manage the catalog and eligible cancellations. The app reserves seats in its demonstration database. Payments, refunds and cinema admission are simulated.
 
-## Application
+## Stack and architecture
 
-Newxlist is the Group 08 cinema booking semester project built on the completed Assignment 3 frontend. Semester Project Phase 1 (Muhammad Talha, 24i-2031) adds MongoDB Atlas, Prisma, real account registration and sign-in, and authorization. Phase 2 (Muhammad Saad Arif, 24i-0106) connects the public catalog to Atlas and adds an administrator dashboard, catalog management and REST APIs.
+- Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Alatsi and Poppins.
+- MongoDB Atlas replica set, Prisma Client and CLI 6.19.0, Auth.js Credentials, bcrypt and Zod.
+- Server Components retrieve catalog data and enforce account access. Client Components handle selection, forms, confirmations, tabs, clipboard and printing.
+- Server Actions validate mutations and resolve the current account. Route Handlers use the same booking and catalog services. The proxy redirects logged-out users on protected page routes. Auth.js JWT sessions identify the account, and each private server operation checks current database identity and role.
+- Owner-scoped reads return the same result for missing and foreign bookings. Only the administrator booking endpoint and management UI contain booking contact details. Private API responses use no-store.
+- MongoDB holds confirmed bookings, immutable ticket snapshots, historical seat allocations and current occupancy. Temporary selections are local page state and the validated checkout URL.
 
-Seat selection and checkout preview current availability and prices from Atlas. Phase 3 covers persistent reservations, customer ticket history and cancellation. Artwork remains local.
+## Local setup
 
-## Technology and requirements
+Use Node.js 20.9 or newer and npm. From the project root in PowerShell:
 
-- Next.js **16.4.6** App Router; React **19.3.0**; TypeScript strict mode; Tailwind CSS v4.
-- Prisma CLI and Client **6.19.0**, MongoDB Atlas, Auth.js **5.0.0-beta.32**, bcryptjs and Zod.
-- React Context and React state for booking drafts/history.
-- qrcode for local simulated QR generation; jsqr is used only to decode QR output in tests.
-- next/image, next/link, and self-hosted Alatsi/Poppins through next/font.
-- Node.js **20.9 or later** and npm. Final verification used Windows, Microsoft Edge and Node.js 26.13.1.
+```powershell
+npm ci
+Copy-Item .env.example .env
+```
 
-## Installation and execution
+Fill in the local environment file before continuing. An existing installation can use its existing `.env`.
 
-From the project directory:
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | Atlas connection targeting the `newxlist` database. URL-encode the password and configure Atlas network access. |
+| `AUTH_SECRET` | Private random signing secret. Generate using the Node command below. |
+| `AUTH_URL` | Canonical origin, such as `http://localhost:3000` locally or the verified HTTPS deployment domain. |
+| `SEED_DEMO_ACCOUNTS` | Opt in to seed the demo users by setting `true` only in an isolated university demo database. |
 
-```sh
-npm install
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"
 npx prisma validate
 npx prisma generate
 npx prisma db push
@@ -46,157 +48,120 @@ npx prisma db seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). For production mode:
+Copy the generated secret into the ignored environment file. Start Prisma Studio with `npm run db:studio`. For a production-mode check use `npm run build` and `npm run start`. The build runs `prisma generate` first.
 
-```sh
-npm run build
-npm run start
-```
-
-Before running the database commands, copy `.env.example` to a local `.env` or configure the existing file. Set `DATABASE_URL` to your Atlas connection URI targeting the `newxlist` database. Enter the URL-encoded Atlas password locally and allow the machine's address in Atlas Network Access. Set `AUTH_SECRET` to a random secret generated locally with `node -e "console.log(require('node:crypto').randomBytes(48).toString('base64url'))"`, and keep the output private. Set `AUTH_URL` to the canonical application origin (for example `http://localhost:3000` or your HTTPS host). Auth.js requires a trusted origin in production. The initial Google-font build may need internet access.
-
-Enable `SEED_DEMO_ACCOUNTS=true` only for the university demo database. Existing users are preserved, and public registration always assigns USER. Change or disable these fixed demo accounts before hosting a real public service.
+The brief asks for MongoDB and Prisma Migrate. Prisma 6.19 uses `prisma db push` with MongoDB. The versioned files under `prisma/migrations/` document the implemented schema changes. Avoid resetting or accepting data loss on a shared database.
 
 | Demo role | Email | Demo password |
 | --- | --- | --- |
 | ADMIN | admin@test.com | Admin@123 |
 | USER | user@test.com | User@123 |
-| USER | user2@test.com | User2@123 |
+| Second USER | user2@test.com | User2@123 |
 
-Use `npm run db:studio` to open Prisma Studio. MongoDB uses `prisma db push`; the JSON file under `prisma/migrations/` records the schema change and is not a SQL migration. Do not use reset or accept data loss on a shared database.
+Demo credentials are for the isolated university environment. The seed retains existing accounts. Public registration always assigns USER.
 
-## Routes
+## Pages
 
-| Route                               | Purpose                                                              |
-| ----------------------------------- | -------------------------------------------------------------------- |
-| /                                   | Featured movie, Book Tickets and spotlight carousel                  |
-| /movies                             | Searchable movie catalog with combined filters                       |
-| /movies/[id]                        | Movie-specific details, information tabs and showtime selection      |
-| /booking/[id]?showtimeId=...        | Protected seat-selection preview |
-| /checkout                           | Protected checkout preview with booking disabled |
-| /confirmation?bookingId=...         | Protected ticket layout and missing-ticket recovery |
-| /tickets                            | Protected history foundation |
-| /login, /register                   | Credentials sign-in and account creation |
-| /dashboard, /403                    | Protected account dashboard and access-denied page |
-| /admin                              | Administrator overview and recent bookings |
-| /admin/movies, /admin/movies/new, /admin/movies/[id]/edit | Search, create, edit and safely delete movies |
-| /admin/cinemas, /admin/showtimes     | Manage cinemas, provision auditoriums and schedule screenings |
-| /admin/bookings                     | Read-only history from Atlas |
-| /api/auth/[...nextauth]              | Auth.js session and authentication endpoints |
-| /about                              | Platform purpose, features and student-project disclaimer            |
-| /my-tickets                         | Compatibility redirect to /tickets                                   |
-| Unmatched paths / invalid movie IDs | Shared not-found page and recovery actions                           |
-
-All eight regular route pages remain Server Components. Interactivity is scoped to Client Components. Every regular route supplies title/description metadata or generateMetadata. Dynamic routes await Next.js 16 params and call notFound for unknown movie IDs. Missing or unrelated showtimes use recovery states rather than invented bookings.
-
-## Reusable components
-
-| Components                                                    | Reuse and differing props                                                                |
-| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Navbar, Footer, Container                                     | Shared shell and page containers                                                         |
-| PageBackground                                                | Spider-Man artwork on Home/Explore; Dune artwork and page-specific composition elsewhere |
-| Button, IconButton, SectionHeading                            | Route links, form actions, icon controls and different section titles                    |
-| MovieCard, MovieCarousel                                      | Home spotlight and related movies use different typed records and route props            |
-| SearchBar, FilterDropdown, FilterTabs, MovieGrid              | Explore discovery; FilterTabs also receives Upcoming/Past history options                |
-| MovieMetadata, ShowtimeSelector, CinemaSelector, DateSelector | Details and Seat Selection use controlled values and layout variants                     |
-| Seat, SeatMap, SeatLegend, CinemaScreen                       | Stable seat IDs, deterministic occupancy and accessible selection                        |
-| BookingSummary                                                | Seat Selection and Checkout receive the current session, seats and derived total         |
-| FormField, PaymentMethodCard, PaymentMethodSelector           | Controlled customer fields and credential-free mock payment choices                      |
-| DigitalTicket, BookingId, TicketDetails, TicketQRCode         | Confirmation and My Tickets use different bookings, variants and typed actions           |
-| ConfirmDialog                                                 | Reusable labelled modal confirmation with guarded submit and Escape support              |
-| MovieLoadingState, MovieCardSkeleton                          | Shared root/movies loading presentation                                                  |
-
-Entity lists use stable movie, showtime, seat, payment or booking IDs as keys. Static labels identify static metadata lists. Images use next/image with dimensions or fill/sizes as appropriate.
-
-## Database model and Phase 3 handoff
-
-User has a unique normalized email, password hash and role. Movie and Genre use reciprocal ObjectId arrays. Cinema owns Auditorium, which owns Seat. Showtime joins a Movie to an Auditorium and stores a UTC instant and integer PKR price. Booking joins User to Showtime. BookingSeat keeps historical seat labels and prices. SeatReservation is active occupancy, unique by showtime and seat. The seed keeps existing public identifiers and fills future demo sessions using Asia/Karachi local dates/times. It preserves existing users and historical bookings.
-
-The services in `lib/db/` provide serializable records with public movie, cinema and showtime IDs. Auditorium and preview seat IDs are MongoDB ObjectIds. Catalog mutations validate relationships, supported formats, scheduling and booking history. The catalog write lock serializes conflicting mutations within Atlas transactions. Phase 3 should acquire the same lock in booking writes, recheck the current account, session and seats, and atomically create Booking, BookingSeat and SeatReservation. Cancellation should release active reservations and retain historical seats and the ticket snapshot.
-
-## Catalog REST API
-
-| Path | Public | Admin required |
+| Access | Routes | Purpose |
 | --- | --- | --- |
-| `/api/movies` | GET with `q`, `genre`, `language`, `status`, `page`, `limit` | POST |
-| `/api/movies/[id]` | GET | PATCH, DELETE |
-| `/api/genres` | GET | |
-| `/api/cinemas` | GET | POST |
-| `/api/cinemas/[id]` | GET | PATCH, DELETE |
-| `/api/cinemas/[id]/auditoriums` | GET | |
-| `/api/showtimes` | GET with `movieId`, `cinemaId`, `date`, `page`, `limit` | POST |
-| `/api/showtimes/[id]` | GET | PATCH, DELETE |
-| `/api/admin/stats` | | GET |
+| Public | `/`, `/about`, `/movies`, `/movies/[id]` | Home, project information, filtered Explore and movie showtimes |
+| Guest account | `/login`, `/register` | Credentials sign-in and account creation |
+| Authenticated | `/booking/[id]?showtimeId=…`, `/checkout` | Select available seats and confirm with a simulated payment |
+| Owner | `/confirmation?bookingId=…`, `/dashboard/bookings/[id]` | Saved ticket, copy reference and print |
+| Authenticated | `/tickets`, `/my-tickets`, `/dashboard` | History and cancellation, compatibility redirect, personal overview |
+| Administrator | `/admin`, `/admin/movies`, `/admin/movies/new`, `/admin/movies/[id]/edit` | Statistics and movie management |
+| Administrator | `/admin/cinemas`, `/admin/showtimes`, `/admin/bookings` | Cinema, auditorium and screening management, booking filters and cancellation |
+| Public | `/403`, unmatched paths | Access-denied and missing-page recovery |
 
-Send bodies as `application/json`. Example create requests follow.
+## HTTP API
 
-```http
-POST /api/movies
-{"title":"Evening Feature","genres":["Drama"],"language":"English","durationMinutes":95,"year":2026,"status":"now-showing","audienceRating":7,"ageRating":"PG","synopsis":"A new feature for the evening programme.","tagline":"One night in the city","featured":false}
+Authenticated rows require an Auth.js session cookie. JSON request bodies require `Content-Type: application/json`. Success responses use `{ "data": … }`, with `pagination` for paginated listings. Auth.js endpoints follow their own response contract. Errors use `{ "error": "message" }`. Statuses include 400 for invalid input, 401 for missing authentication, 403 for insufficient role, 404 for missing or foreign bookings, 409 for conflicts, and 500 for unexpected errors.
 
-POST /api/cinemas
-{"name":"Screening Room","city":"Islamabad","location":"City Centre","address":"Main Street","supportedFormats":["2D"],"auditorium":{"name":"Screen One","rows":8,"seatsPerRow":12}}
+| Method | Path | Access | Input | Success |
+| --- | --- | --- | --- | --- |
+| GET, POST | `/api/auth/[...nextauth]` | Auth.js | Auth.js operation and CSRF requirements | Session or authentication response |
+| GET | `/api/movies` | Public | `q, genre, language, status, page, limit` | 200 movies and pagination |
+| POST | `/api/movies` | ADMIN | Movie fields and genre names | 201 movie |
+| GET | `/api/movies/[id]` | Public | Public movie ID | 200 movie |
+| PATCH | `/api/movies/[id]` | ADMIN | Changed movie fields | 200 movie |
+| DELETE | `/api/movies/[id]` | ADMIN | Public movie ID | 200 deletion result |
+| GET | `/api/genres` | Public | None | 200 genres |
+| GET | `/api/cinemas` | Public | None | 200 cinemas |
+| POST | `/api/cinemas` | ADMIN | Name, city, location, address, formats and optional auditorium dimensions | 201 cinema |
+| GET | `/api/cinemas/[id]` | Public | Public cinema ID | 200 cinema |
+| PATCH | `/api/cinemas/[id]` | ADMIN | Changed cinema fields | 200 cinema |
+| DELETE | `/api/cinemas/[id]` | ADMIN | Public cinema ID | 200 deletion result |
+| GET | `/api/cinemas/[id]/auditoriums` | Public | Public cinema ID | 200 auditoriums |
+| GET | `/api/showtimes` | Public | `movieId, cinemaId, date, page, limit` | 200 future showtimes and pagination |
+| POST | `/api/showtimes` | ADMIN | Movie and cinema public IDs, auditorium ObjectId, date, time, format, price and optional status | 201 showtime |
+| GET | `/api/showtimes/[id]` | Public | Public showtime ID | 200 available showtime |
+| PATCH | `/api/showtimes/[id]` | ADMIN | Changed showtime fields | 200 showtime |
+| DELETE | `/api/showtimes/[id]` | ADMIN | Public showtime ID | 200 deletion result |
+| GET | `/api/showtimes/[id]/seats` | Authenticated | Public showtime ID | 200 price and seat occupancy |
+| GET | `/api/me` | Authenticated | None | 200 account name, email and role |
+| GET | `/api/bookings` | Owner | `page, limit, status` | 200 personal history and pagination |
+| POST | `/api/bookings` | Authenticated | Public showtime ID, seat ObjectIds, request UUID, contact and mock payment method | 201 new booking or 200 same-request replay |
+| GET | `/api/bookings/[id]` | Owner | Public booking reference | 200 ticket |
+| PATCH | `/api/bookings/[id]` | Owner or ADMIN | `{"status":"cancelled"}` | 200 cancelled booking |
+| DELETE | `/api/bookings/[id]` | Owner or ADMIN | Public booking reference | 200 cancellation with history retained |
+| GET | `/api/admin/bookings` | ADMIN | `q, status, page, limit` | 200 bookings with customer contact and pagination |
+| GET | `/api/admin/stats` | ADMIN | None | 200 totals and simulated confirmed value |
 
-POST /api/showtimes
-{"movieId":"<movie public ID>","cinemaId":"<cinema public ID>","auditoriumId":"<auditorium ID from the auditorium endpoint>","date":"<future YYYY-MM-DD>","time":"18:30","format":"2D","pricePkr":900,"status":"SCHEDULED"}
+All catalog mutation schemas have examples in the [Postman collection](docs/Newxlist.postman_collection.json). Set an identical base URL in the browser and Postman, sign in with the intended role, copy the Auth.js session cookie into the local Postman cookie jar and confirm with `GET /api/me`. Include numbered cookie chunks when present. Keep cookies local and clear them when switching accounts.
+
+A booking body has this shape:
+
+```json
+{
+  "showtimeId": "<public showtime ID>",
+  "seatIds": ["<seat ObjectId from the seats endpoint>"],
+  "requestId": "<client-generated UUID>",
+  "customer": {"fullName":"Example Customer","email":"customer@example.test","phone":"03001234567"},
+  "paymentMethodId": "payment-cash"
+}
 ```
 
-Showtime inputs use Asia/Karachi. Storage uses UTC and prices are whole PKR amounts. PATCH accepts the fields to change, for example `{"pricePkr":950}`. Film artwork accepts existing `/assets/` paths. Movie statuses are `now-showing` and `coming-soon`. Public showtime endpoints return scheduled future screenings for now-showing films.
+Reuse the same request UUID and payload on retries. The server owns price, ownership and status. One transaction creates the booking, BookingSeat history and SeatReservation occupancy. The unique showtime-seat index protects against duplicate reservations. Cancellation of eligible future bookings releases reservations in the same transaction as the status update.
 
-Successful responses contain `{"data": ...}`. Movie and showtime listings also include `pagination` with `total`, `page`, `limit` and `pages`. Reads, updates and deletes return 200, with 201 for creation. Errors return `{"error":"Human-readable message"}` with 400 for invalid input, 401 for missing authentication, 403 for insufficient access, 404 for missing records, 409 for conflicts and 500 for unexpected failures. A successful delete returns `{"data":{"deleted":true}}`.
+## Database
 
-`createMovieAction`, `updateMovieAction` and `deleteMovieAction` are form-backed Server Actions. The admin cinema and showtime forms also use Server Actions. All actions verify ADMIN access and use the same validation and mutation services as the API.
+User to Booking, Cinema to Auditorium, Auditorium to Seat and Showtime, and Movie to Showtime are one-to-many. Movie and Genre are many-to-many through reciprocal ObjectId arrays. BookingSeat retains seat history and SeatReservation uniquely allocates a seat per showtime. CatalogWriteLock coordinates invariant-sensitive writes. Timestamps are stored in UTC and displayed in Asia/Karachi.
 
-## Assignment 3 prototype reference
+[PNG ERD](docs/erd.png) · [Editable draw.io ERD](docs/erd.drawio)
 
-The following describes the original browser-only prototype. Its catalog fixtures are seed inputs. The current preview uses Atlas records, and the prototype's local confirmation, cancellation and session recovery are historical features.
+## Verification and limits
 
-- **15 movies, 3 fictional cinemas and 30 showtimes**; original Home IDs are preserved. Five coming-soon films have no booking sessions.
-- Fixed demo dates are **5–8 December 2026**, in Asia/Karachi. Upcoming/Past uses actual showtime timestamps and the current time; fixtures naturally become Past later.
-- Route contract: /booking/&lt;movie.id&gt;?showtimeId=&lt;showtime.id&gt;.
-- Auditoriums have A–J seat IDs scoped to a showtime. Deterministic occupied fixtures do not change randomly during rendering.
-- Total derives from selected-seat count times the session's PKR price. Changing sessions clears incompatible seats.
-- Full name is required; email needs basic email syntax; Pakistani mobile forms include 0300-1234567, +92 300 1234567 and 00923001234567. Payment method, valid session and available seats are required.
-- Confirmation creates a client UUID and independent snapshot. Repeated submission is guarded. QR payloads contain only newxlist:demo-ticket:&lt;booking.id&gt;.
-- Download Ticket opens a printable mock ticket; choose Save as PDF. It is not automatic image delivery or a real ticket service.
-- Upcoming means confirmed future sessions. Past includes elapsed confirmed and cancelled bookings. Dialog-confirmed cancellation releases local seats and retains history without processing refunds.
-- Up to the latest 100 confirmed/cancelled ticket references recover through sessionStorage in the current tab. Drafts and customer names, emails and phone numbers are not persisted. Restored snapshots have blank customer fields and validated catalog data. Disabled storage falls back to memory.
+Final execution results and evidence are recorded locally in `.phase-notes/PHASE_3_WAJID.md` and `.phase-notes/FINAL_COMPLIANCE_REPORT.md`. Verification scripts use local Microsoft Edge via Playwright and can be run in separate terminals against the development server:
 
-## Verification
-
-Required static/build checks:
-
-```sh
+```powershell
+npx prisma validate
+npx prisma generate
 npx tsc --noEmit
-npx eslint .
+npm run lint
 npm run build
+npm run dev -- --port 3036
 ```
 
-Run the Phase 1 browser smoke test with Microsoft Edge installed and the opt-in demo accounts seeded. Start `npm run dev -- --port 3024` in one terminal and run the following in another. Set `NEWXLIST_TEST_URL` if using a different port and make sure any configured `AUTH_URL` matches that origin. The test creates a uniquely named registration record and leaves it in the database.
-
-```sh
+```powershell
+$env:NEWXLIST_TEST_URL = "http://localhost:3036"
 node --import tsx scripts/verify-phase1.mjs
+node --env-file=.env --import tsx scripts/verify-phase2.mjs
+node --env-file=.env --import tsx scripts/verify-phase3.mjs
 ```
 
-Browser tests target installed Microsoft Edge (msedge). On a suitable local system, Edge can be installed with:
+The catalog and booking suites create disposable Atlas records. The registration suite retains one uniquely generated QA account per completed registration. Future demo screenings expire and can be scheduled in the admin UI. QR data is a simulated booking identifier. The printable ticket uses the browser's print or Save as PDF dialog.
 
-```sh
-npx playwright install msedge
-```
+Final local verification passed Prisma validation and generation, TypeScript, lint, the production build, and all three development browser and Atlas suites. The production smoke test passed public pages, live catalog loading, sign-in redirects for protected pages and JSON 401 for the anonymous booking API. Authenticated production booking still requires the canonical Auth.js origin in the production environment. The final Atlas counts after test cleanup were 9 users, 15 movies, 13 genres, 3 cinemas, 3 auditoriums, 480 seats, 30 showtimes and zero booking-related rows.
 
-Local semester-project results and handoff details are recorded in `.phase-notes/PHASE_1_TALHA.md` and `.phase-notes/PHASE_2_SAAD.md`. Run Phase 2's Atlas and browser checks using `node --env-file=.env --import tsx scripts/verify-phase2.mjs`. They create and remove disposable records. Assignment 3 screenshots and reports are historical.
+## Deployment and submission
 
-The project targets the assignment rubric: routing (20), components and TypeScript (15), Server and Client Components (10), interactivity (15), UI and responsiveness (10), code quality and Git (10), and video demonstration (20), with an optional Vercel deployment bonus (+5). The compliance report does not claim an instructor grade, exact font equivalence or full accessibility certification.
+1. In Atlas Database Access, rotate the previously shared password and provision a least-privilege application credential for an isolated `newxlist` demonstration database. Configure Atlas network access for the deployment.
+2. From a trusted workstation, set the isolated local connection and run `npx prisma db push` and `npx prisma db seed`. Leave `SEED_DEMO_ACCOUNTS` disabled for public deployment. Provision administrator access privately.
+3. In Vercel, link the repository to the intended project with the Next.js preset and `npm run build`. Set `DATABASE_URL`, a freshly generated `AUTH_SECRET`, and the canonical HTTPS `AUTH_URL` in the project's Environment Variables for the target environment.
+4. Deploy to the target environment. From its HTTPS URL, verify the catalog and login, call `GET /api/me`, and confirm and cancel an isolated demonstration booking. Record the deployment URL only after those checks pass.
 
-## Submission links
+- [GitHub repository](https://github.com/Talha-3921/cinema-ticket-booking)
+- Semester-project video: pending.
+- Verified full-stack deployment: pending.
 
-- GitHub repository: [Talha-3921/cinema-ticket-booking](https://github.com/Talha-3921/cinema-ticket-booking).
-- Video demonstration: **https://drive.google.com/file/d/15Z_J6y8xX4b_x_5B0do1670yUa9H5k2X/view?usp=drive_link**.
-- Vercel deployment: **https://cinema-ticket-booking-kohl.vercel.app/**.
-
-## AI tools used
-
-| Tool    | Recorded use                                        |
-| ------- | --------------------------------------------------- |
-| ChatGPT | Requirements discussion and implementation guidance |
-| Codex   | integration fixes, test execution                   |
+ChatGPT helped refine requirements and plan verification. Codex implemented and reviewed changes, created documentation and ran local and Atlas integration checks.

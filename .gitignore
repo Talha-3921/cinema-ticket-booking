@@ -15,7 +15,11 @@
 /artifacts/
 /playwright-report/
 /test-results/
-/scripts/
+/scripts/*
+!/scripts/verify-phase1.mjs
+!/scripts/verify-phase2.mjs
+!/scripts/verify-phase3.mjs
+!/scripts/generate-phase3-docs.mjs
 /.phase-notes/
 **/screenshots/
 **/verification-results.json
