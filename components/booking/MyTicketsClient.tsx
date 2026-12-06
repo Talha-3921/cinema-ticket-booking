@@ -57,6 +57,7 @@ export function MyTicketsClient() {
       <header className="tickets-heading">
         <h1>MY TICKETS</h1>
         <p>Your upcoming and past bookings.</p>
+        <p className="text-sm">Account ticket history will be available when persistent booking is enabled.</p>
       </header>
       <div className="tickets-main">
         <FilterTabs<BookingHistoryFilter>

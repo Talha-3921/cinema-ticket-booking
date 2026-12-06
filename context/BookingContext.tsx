@@ -56,8 +56,9 @@ const BookingContext = createContext<BookingContextValue | undefined>(
 );
 export interface BookingProviderProps {
   children: ReactNode;
+  persistMockTickets?: boolean;
 }
-export function BookingProvider({ children }: BookingProviderProps) {
+export function BookingProvider({ children, persistMockTickets = true }: BookingProviderProps) {
   const [state, setState] = useState(createBookingState);
   const [isHydrated, setHydrated] = useState(false);
   useEffect(() => {
@@ -65,6 +66,10 @@ export function BookingProvider({ children }: BookingProviderProps) {
     // Match the server's empty initial state, then restore only validated mock tickets.
     queueMicrotask(() => {
       if (cancelled) return;
+      if (!persistMockTickets) {
+        setHydrated(true);
+        return;
+      }
       let restored: BookingSnapshot[] = [];
       try {
         restored = decodeBookingSession(
@@ -93,9 +98,9 @@ export function BookingProvider({ children }: BookingProviderProps) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [persistMockTickets]);
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isHydrated || !persistMockTickets) return;
     try {
       sessionStorage.setItem(
         bookingSessionKey,
@@ -104,7 +109,7 @@ export function BookingProvider({ children }: BookingProviderProps) {
     } catch {
       /* No persistence is required for normal client navigation. */
     }
-  }, [isHydrated, state.bookings]);
+  }, [isHydrated, persistMockTickets, state.bookings]);
   function dispatch(action: BookingAction) {
     setState((current) => updateBookingState(current, action));
   }

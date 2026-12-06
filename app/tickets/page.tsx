@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AccountGate } from "@/components/auth/AccountGate";
 import { PageBackground } from "@/components/layout/PageBackground";
 import { MyTicketsClient } from "@/components/booking/MyTicketsClient";
 
@@ -15,7 +17,9 @@ export default function TicketsPage() {
       lockOnScroll
       className="tickets-page"
     >
-      <MyTicketsClient />
+      <Suspense fallback={<p role="status" className="account-status">Loading tickets…</p>}>
+        <AccountGate path="/tickets"><MyTicketsClient /></AccountGate>
+      </Suspense>
     </PageBackground>
   );
 }

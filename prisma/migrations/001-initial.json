@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "provider": "mongodb",
+  "schema": "../schema.prisma",
+  "apply": "prisma db push",
+  "changes": {
+    "addCollections": ["User", "Movie", "Genre", "Cinema", "Auditorium", "Seat", "Showtime", "Booking", "BookingSeat", "SeatReservation"],
+    "addUniqueIndexes": {
+      "User": [["email"]],
+      "Movie": [["publicId"], ["slug"]],
+      "Genre": [["name"]],
+      "Cinema": [["publicId"]],
+      "Auditorium": [["cinemaId", "name"]],
+      "Seat": [["auditoriumId", "row", "number"]],
+      "Showtime": [["publicId"]],
+      "Booking": [["publicId"]],
+      "BookingSeat": [["bookingId", "seatId"]],
+      "SeatReservation": [["showtimeId", "seatId"]]
+    }
+  }
+}

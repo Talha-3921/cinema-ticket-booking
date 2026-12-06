@@ -7,16 +7,17 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { navigation, mockLocations } from "@/data/navigation";
+import { logoutAction } from "@/app/auth-actions";
 
 export interface NavbarProps {
   className?: string;
+  account?: { name: string; role: "USER" | "ADMIN" } | null;
 }
 
-export function Navbar({ className = "" }: NavbarProps) {
+export function Navbar({ className = "", account }: NavbarProps) {
   const pathname = usePathname();
   const [light, setLight] = useState(false);
   const [location, setLocation] = useState<string>("Islamabad");
-  const [signedIn, setSignedIn] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
 
   function toggleTheme() {
@@ -85,18 +86,8 @@ export function Navbar({ className = "" }: NavbarProps) {
             height={18}
           />
         </IconButton>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            setSignedIn(!signedIn);
-            setProfileOpen(false);
-          }}
-          className="nav-sign-in"
-          aria-label={
-            signedIn ? "Sign out of demo account" : "Sign in to demo account"
-          }
-        >
-          {signedIn ? "Sign Out" : "Sign In"}
+        <Button variant="secondary" href={account ? "/dashboard" : "/login"} className="nav-sign-in">
+          {account ? "Dashboard" : "Sign In"}
         </Button>
         <label className="nav-location">
           <span className="sr-only">Select mock cinema location</span>
@@ -125,9 +116,9 @@ export function Navbar({ className = "" }: NavbarProps) {
         </label>
         <div className="profile-wrapper">
           <IconButton
-            label="Open demo profile"
+            label="Open account menu"
             aria-expanded={profileOpen}
-            aria-controls="demo-profile"
+            aria-controls={profileOpen ? "account-menu" : undefined}
             onClick={() => setProfileOpen(!profileOpen)}
             className="nav-small-control overflow-hidden"
           >
@@ -141,26 +132,21 @@ export function Navbar({ className = "" }: NavbarProps) {
           </IconButton>
           {profileOpen && (
             <div
-              id="demo-profile"
+              id="account-menu"
               className="profile-panel"
               onKeyDown={(event) => {
                 if (event.key === "Escape") setProfileOpen(false);
               }}
             >
               <p className="font-medium">
-                {signedIn ? "Demo student" : "Guest profile"}
+                {account?.name ?? "Guest"}
               </p>
-              <p className="mt-2 text-muted">{location} · Mock account only</p>
-              <button
-                type="button"
-                className="mt-3 underline"
-                onClick={() => {
-                  setSignedIn(!signedIn);
-                  setProfileOpen(false);
-                }}
-              >
-                {signedIn ? "Sign out" : "Try demo sign in"}
-              </button>
+              <p className="mt-2 text-muted">{location}</p>
+              {account ? <div className="mt-3 grid gap-2">
+                <Link href="/tickets" onClick={() => setProfileOpen(false)}>My Tickets</Link>
+                {account.role === "ADMIN" && <Link href="/admin" onClick={() => setProfileOpen(false)}>Admin Dashboard</Link>}
+                <form action={logoutAction} onSubmit={() => setProfileOpen(false)}><button className="underline" type="submit">Sign Out</button></form>
+              </div> : <Link href="/login" onClick={() => setProfileOpen(false)} className="underline">Sign In</Link>}
               <button
                 type="button"
                 className="ml-4 underline"
@@ -173,7 +159,7 @@ export function Navbar({ className = "" }: NavbarProps) {
         </div>
       </div>
       <span role="status" className="sr-only">
-        {signedIn ? "Demo account signed in." : "Guest mode."} Selected
+        {account ? "Signed in." : "Guest mode."} Selected
         location: {location}.
       </span>
     </header>

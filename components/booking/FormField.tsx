@@ -3,11 +3,11 @@ import type { HTMLInputAutoCompleteAttribute } from "react";
 import type { CustomerField } from "@/lib/checkout-validation";
 
 export interface FormFieldProps {
-  name: CustomerField;
+  name: CustomerField | "name" | "password" | "confirmation";
   label: string;
   placeholder: string;
   value: string;
-  type?: "text" | "email" | "tel";
+  type?: "text" | "email" | "tel" | "password";
   autoComplete: HTMLInputAutoCompleteAttribute;
   icon: { src: string; width: number; height: number };
   error?: string;

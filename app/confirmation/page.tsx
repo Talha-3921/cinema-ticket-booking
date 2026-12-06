@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageBackground } from "@/components/layout/PageBackground";
 import { ConfirmationClient } from "@/components/booking/ConfirmationClient";
+import { requireUser } from "@/lib/auth-user";
 
 export const metadata: Metadata = {
   title: "Booking Confirmation",
@@ -36,6 +37,8 @@ export default function ConfirmationPage({
 
 async function ConfirmedBooking({ searchParams }: ConfirmationPageProps) {
   const { bookingId } = await searchParams;
+  const path = typeof bookingId === "string" ? "/confirmation?bookingId=" + encodeURIComponent(bookingId) : "/confirmation";
+  await requireUser(path);
   return (
     <ConfirmationClient
       bookingId={typeof bookingId === "string" ? bookingId : undefined}

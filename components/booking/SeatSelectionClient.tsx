@@ -93,6 +93,7 @@ export function SeatSelectionClient({
         <h1>{movie.title.toUpperCase()}</h1>
         <p>{movie.tagline}</p>
         <MovieMetadata movie={movie} />
+        <p>Seat preview only. Reservations are unavailable in this phase.</p>
       </header>
       <section
         className="booking-selection-controls"

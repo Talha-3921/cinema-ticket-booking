@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AccountGate } from "@/components/auth/AccountGate";
 import { PageBackground } from "@/components/layout/PageBackground";
 import { CheckoutClient } from "@/components/booking/CheckoutClient";
 
@@ -14,7 +16,9 @@ export default function CheckoutPage() {
       preload
       className="checkout-page"
     >
-      <CheckoutClient />
+      <Suspense fallback={<p role="status" className="account-status">Loading checkout…</p>}>
+        <AccountGate path="/checkout"><CheckoutClient preview /></AccountGate>
+      </Suspense>
     </PageBackground>
   );
 }

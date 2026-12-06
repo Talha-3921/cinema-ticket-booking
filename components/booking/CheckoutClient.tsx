@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { BookingSummary } from "./BookingSummary";
 import { CustomerForm } from "./CustomerForm";
 
-export function CheckoutClient() {
+export function CheckoutClient({ preview = false }: { preview?: boolean }) {
   const booking = useBooking();
   const router = useRouter();
   const [submitted, setSubmitted] = useState(false);
@@ -49,7 +49,7 @@ export function CheckoutClient() {
     router,
   ]);
   function confirm() {
-    if (locked.current || !valid) return;
+    if (preview || locked.current || !valid) return;
     locked.current = true;
     previousConfirmation.current = booking.lastConfirmedBookingId;
     setSubmitted(true);
@@ -83,7 +83,7 @@ export function CheckoutClient() {
         <p className="checkout-subtitle">
           Just few more details to confirm your seat
         </p>
-        <CustomerForm
+        {preview ? <p role="status" className="account-message">Checkout is a preview. Reservations and payments are disabled until persistent booking is implemented.</p> : <CustomerForm
           customer={booking.customerDetails}
           paymentMethodId={booking.selectedPaymentMethod?.id ?? null}
           onCustomerChange={booking.updateCustomerDetails}
@@ -91,7 +91,7 @@ export function CheckoutClient() {
           onConfirm={confirm}
           busy={submitted && !booking.error}
           bookingError={booking.error}
-        />
+        />}
       </section>
       <BookingSummary
         movie={movie}

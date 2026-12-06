@@ -8,6 +8,7 @@ export interface PageBackgroundProps {
   preload?: boolean;
   className?: string;
   lockOnScroll?: boolean;
+  sizes?: string;
 }
 export function PageBackground({
   src,
@@ -17,6 +18,7 @@ export function PageBackground({
   preload = false,
   className = "",
   lockOnScroll = false,
+  sizes = "100vw",
 }: PageBackgroundProps) {
   const artwork = (
     <>
@@ -24,7 +26,7 @@ export function PageBackground({
         src={src}
         alt=""
         fill
-        sizes="100vw"
+        sizes={sizes}
         preload={preload}
         className="object-cover"
         style={{ objectPosition: position }}

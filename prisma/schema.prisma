@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+enum ShowtimeStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  bookings     Booking[]
+}
+
+model Movie {
+  id              String     @id @default(auto()) @map("_id") @db.ObjectId
+  publicId        String     @unique
+  slug            String     @unique
+  title           String
+  synopsis        String
+  tagline         String
+  durationMinutes Int
+  language        String
+  year            Int
+  status          String
+  audienceRating  Float
+  ageRating       String
+  artwork         String
+  artworkAlt      String
+  poster          String
+  backdrop        String
+  featured        Boolean    @default(false)
+  cast            Json
+  crew            Json
+  titleOffsetY    Int?
+  genreIds        String[]   @db.ObjectId
+  genres          Genre[]    @relation(fields: [genreIds], references: [id])
+  showtimes       Showtime[]
+
+  @@index([status])
+}
+
+model Genre {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  name     String   @unique
+  movieIds String[] @db.ObjectId
+  movies   Movie[]  @relation(fields: [movieIds], references: [id])
+}
+
+model Cinema {
+  id               String       @id @default(auto()) @map("_id") @db.ObjectId
+  publicId         String       @unique
+  name             String
+  city             String
+  location         String
+  address          String
+  supportedFormats String[]
+  auditoriums      Auditorium[]
+}
+
+model Auditorium {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  cinemaId    String     @db.ObjectId
+  cinema      Cinema     @relation(fields: [cinemaId], references: [id])
+  name        String
+  rows        String[]
+  seatsPerRow Int
+  seats       Seat[]
+  showtimes   Showtime[]
+
+  @@unique([cinemaId, name])
+}
+
+model Seat {
+  id           String            @id @default(auto()) @map("_id") @db.ObjectId
+  auditoriumId String            @db.ObjectId
+  auditorium   Auditorium        @relation(fields: [auditoriumId], references: [id])
+  row          String
+  number       Int
+  label        String
+  category     String?
+  bookingSeats BookingSeat[]
+  reservations SeatReservation[]
+
+  @@unique([auditoriumId, row, number])
+}
+
+model Showtime {
+  id           String            @id @default(auto()) @map("_id") @db.ObjectId
+  publicId     String            @unique
+  movieId      String            @db.ObjectId
+  movie        Movie             @relation(fields: [movieId], references: [id])
+  auditoriumId String            @db.ObjectId
+  auditorium   Auditorium        @relation(fields: [auditoriumId], references: [id])
+  startsAt     DateTime
+  format       String
+  pricePkr     Int
+  status       ShowtimeStatus    @default(SCHEDULED)
+  bookings     Booking[]
+  reservations SeatReservation[]
+
+  @@index([movieId, startsAt])
+  @@index([auditoriumId, startsAt])
+}
+
+model Booking {
+  id             String            @id @default(auto()) @map("_id") @db.ObjectId
+  publicId       String            @unique
+  userId         String            @db.ObjectId
+  user           User              @relation(fields: [userId], references: [id])
+  showtimeId     String            @db.ObjectId
+  showtime       Showtime          @relation(fields: [showtimeId], references: [id])
+  customerName   String
+  customerEmail  String
+  customerPhone  String
+  totalPkr       Int
+  paymentMethod  String
+  status         BookingStatus     @default(PENDING)
+  ticketSnapshot Json
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  cancelledAt    DateTime?
+  seats          BookingSeat[]
+  reservations   SeatReservation[]
+
+  @@index([userId, createdAt])
+  @@index([showtimeId, status])
+}
+
+model BookingSeat {
+  id        String  @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId String  @db.ObjectId
+  booking   Booking @relation(fields: [bookingId], references: [id])
+  seatId    String  @db.ObjectId
+  seat      Seat    @relation(fields: [seatId], references: [id])
+  seatLabel String
+  pricePkr  Int
+
+  @@unique([bookingId, seatId])
+  @@index([seatId])
+}
+
+model SeatReservation {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId  String   @db.ObjectId
+  booking    Booking  @relation(fields: [bookingId], references: [id])
+  showtimeId String   @db.ObjectId
+  showtime   Showtime @relation(fields: [showtimeId], references: [id])
+  seatId     String   @db.ObjectId
+  seat       Seat     @relation(fields: [seatId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@unique([showtimeId, seatId])
+  @@index([bookingId])
+}

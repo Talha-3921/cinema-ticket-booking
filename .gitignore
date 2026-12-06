@@ -13,6 +13,12 @@
 # testing
 /coverage
 /artifacts/
+/playwright-report/
+/test-results/
+/scripts/
+/.phase-notes/
+**/screenshots/
+**/verification-results.json
 
 # next.js
 /.next/
@@ -33,6 +39,9 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!/.env.example
+*.md
+!/README.md
 
 # vercel
 .vercel

@@ -1,4 +1,26 @@
 @import "tailwindcss";
+
+.account-page { padding: 32px 0 64px; color: white; }
+.account-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1160px; margin: auto; overflow: hidden; border: 1px solid #252525; border-radius: 13px; background: #161616; }
+.account-art { min-height: 100%; }
+.account-panel { min-width: 0; padding: clamp(28px, 5vw, 72px); }
+.account-kicker { color: #ff6868; letter-spacing: .18em; font-size: 13px; font-weight: 600; }
+.account-panel h1, .account-status h1 { font: 400 clamp(38px, 5.2vw, 76px)/.98 var(--font-alatsi),sans-serif; margin: 14px 0; }
+.account-intro, .account-form > p { color: #c4c4c4; }
+.account-form { display: grid; gap: 16px; margin-top: 24px; }
+.account-form > button { min-width: 0; width: 100%; }
+.account-form a, .account-message { color: #ff9292; }
+.account-field { position: relative; }
+.account-field:has(.account-visibility) .checkout-field-box { padding-right: 65px; }
+.account-visibility { position: absolute; top: 18px; right: 14px; min-height: 42px; padding: 0 4px; font-size: 13px; color: #ddd; }
+.account-status { width: min(760px, calc(100% - 40px)); margin: 60px auto; padding: 32px; border-radius: 13px; background: #161616; color: white; }
+.account-status p { margin: 14px 0 24px; color: #c4c4c4; }
+@media (max-width: 767px) {
+  .account-page { padding: 16px 0 36px; }
+  .account-split { grid-template-columns: 1fr; }
+  .account-art { min-height: 180px; }
+  .account-panel { padding: 24px; }
+}
 .movie-details-page {
   margin-top: -120px;
   padding-top: 140px;

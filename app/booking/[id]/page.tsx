@@ -12,6 +12,7 @@ import { PageBackground } from "@/components/layout/PageBackground";
 import { Button } from "@/components/ui/Button";
 import { SeatSelectionClient } from "@/components/booking/SeatSelectionClient";
 import { MovieLoadingState } from "@/components/movies/MovieLoadingState";
+import { requireUser } from "@/lib/auth-user";
 
 interface BookingPageProps {
   params: Promise<{ id: string }>;
@@ -51,9 +52,11 @@ export default function BookingPage({
 
 async function BookingContent({ params, searchParams }: BookingPageProps) {
   const { id } = await params;
+  const { showtimeId } = await searchParams;
+  const path = "/booking/" + encodeURIComponent(id);
+  await requireUser(typeof showtimeId === "string" ? path + "?showtimeId=" + encodeURIComponent(showtimeId) : path);
   const movie = getMovieById(id);
   if (!movie) notFound();
-  const { showtimeId } = await searchParams;
   const showtime =
     typeof showtimeId === "string" ? getShowtimeById(showtimeId) : undefined;
   const valid =
