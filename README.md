@@ -20,9 +20,9 @@ The development plan was divided into three phases. The table below records the 
 
 ## Application
 
-Newxlist is the Group 08 cinema booking semester project built on the completed Assignment 3 frontend. Semester Project Phase 1 (Muhammad Talha, 24i-2031) adds MongoDB Atlas, Prisma, database-backed account registration and sign-in, and protected dashboard foundations. The original public catalog still reads the local fixtures until Phase 2 connects it to Atlas.
+Newxlist is the Group 08 cinema booking semester project built on the completed Assignment 3 frontend. Semester Project Phase 1 (Muhammad Talha, 24i-2031) adds MongoDB Atlas, Prisma, real account registration and sign-in, and authorization. Phase 2 (Muhammad Saad Arif, 24i-0106) connects the public catalog to Atlas and adds an administrator dashboard, catalog management and REST APIs.
 
-Authentication is real. Seats and checkout are previews in Phase 1 and cannot confirm reservations. Legacy browser-only ticket recovery is disabled in this configuration. Persistent booking, account ticket history, payments and cancellation are deferred. Artwork remains local.
+Seat selection and checkout preview current availability and prices from Atlas. Phase 3 covers persistent reservations, customer ticket history and cancellation. Artwork remains local.
 
 ## Technology and requirements
 
@@ -77,7 +77,11 @@ Use `npm run db:studio` to open Prisma Studio. MongoDB uses `prisma db push`; th
 | /confirmation?bookingId=...         | Protected ticket layout and missing-ticket recovery |
 | /tickets                            | Protected history foundation |
 | /login, /register                   | Credentials sign-in and account creation |
-| /dashboard, /admin, /403            | Protected account dashboard, administrator foundation and access-denied page |
+| /dashboard, /403                    | Protected account dashboard and access-denied page |
+| /admin                              | Administrator overview and recent bookings |
+| /admin/movies, /admin/movies/new, /admin/movies/[id]/edit | Search, create, edit and safely delete movies |
+| /admin/cinemas, /admin/showtimes     | Manage cinemas, provision auditoriums and schedule screenings |
+| /admin/bookings                     | Read-only history from Atlas |
 | /api/auth/[...nextauth]              | Auth.js session and authentication endpoints |
 | /about                              | Platform purpose, features and student-project disclaimer            |
 | /my-tickets                         | Compatibility redirect to /tickets                                   |
@@ -104,15 +108,48 @@ All eight regular route pages remain Server Components. Interactivity is scoped 
 
 Entity lists use stable movie, showtime, seat, payment or booking IDs as keys. Static labels identify static metadata lists. Images use next/image with dimensions or fill/sizes as appropriate.
 
-## Database model and Phase 2 handoff
+## Database model and Phase 3 handoff
 
 User has a unique normalized email, password hash and role. Movie and Genre use reciprocal ObjectId arrays. Cinema owns Auditorium, which owns Seat. Showtime joins a Movie to an Auditorium and stores a UTC instant and integer PKR price. Booking joins User to Showtime. BookingSeat keeps historical seat labels and prices. SeatReservation is active occupancy, unique by showtime and seat. The seed keeps existing public identifiers and fills future demo sessions using Asia/Karachi local dates/times. It preserves existing users and historical bookings.
 
-Phase 2 should map Prisma ObjectIds to the existing public movie, cinema and showtime IDs at the server data boundary and preserve the existing props. Phase 3 should recheck user, session start time and seat availability on the server and create Booking, BookingSeat and SeatReservation atomically in an Atlas replica-set transaction. Cancellation should release SeatReservation rows while retaining BookingSeat and the ticket snapshot. There is no database booking write in Phase 1.
+The services in `lib/db/` provide serializable records with public movie, cinema and showtime IDs. Auditorium and preview seat IDs are MongoDB ObjectIds. Catalog mutations validate relationships, supported formats, scheduling and booking history. The catalog write lock serializes conflicting mutations within Atlas transactions. Phase 3 should acquire the same lock in booking writes, recheck the current account, session and seats, and atomically create Booking, BookingSeat and SeatReservation. Cancellation should release active reservations and retain historical seats and the ticket snapshot.
+
+## Catalog REST API
+
+| Path | Public | Admin required |
+| --- | --- | --- |
+| `/api/movies` | GET with `q`, `genre`, `language`, `status`, `page`, `limit` | POST |
+| `/api/movies/[id]` | GET | PATCH, DELETE |
+| `/api/genres` | GET | |
+| `/api/cinemas` | GET | POST |
+| `/api/cinemas/[id]` | GET | PATCH, DELETE |
+| `/api/cinemas/[id]/auditoriums` | GET | |
+| `/api/showtimes` | GET with `movieId`, `cinemaId`, `date`, `page`, `limit` | POST |
+| `/api/showtimes/[id]` | GET | PATCH, DELETE |
+| `/api/admin/stats` | | GET |
+
+Send bodies as `application/json`. Example create requests follow.
+
+```http
+POST /api/movies
+{"title":"Evening Feature","genres":["Drama"],"language":"English","durationMinutes":95,"year":2026,"status":"now-showing","audienceRating":7,"ageRating":"PG","synopsis":"A new feature for the evening programme.","tagline":"One night in the city","featured":false}
+
+POST /api/cinemas
+{"name":"Screening Room","city":"Islamabad","location":"City Centre","address":"Main Street","supportedFormats":["2D"],"auditorium":{"name":"Screen One","rows":8,"seatsPerRow":12}}
+
+POST /api/showtimes
+{"movieId":"<movie public ID>","cinemaId":"<cinema public ID>","auditoriumId":"<auditorium ID from the auditorium endpoint>","date":"<future YYYY-MM-DD>","time":"18:30","format":"2D","pricePkr":900,"status":"SCHEDULED"}
+```
+
+Showtime inputs use Asia/Karachi. Storage uses UTC and prices are whole PKR amounts. PATCH accepts the fields to change, for example `{"pricePkr":950}`. Film artwork accepts existing `/assets/` paths. Movie statuses are `now-showing` and `coming-soon`. Public showtime endpoints return scheduled future screenings for now-showing films.
+
+Successful responses contain `{"data": ...}`. Movie and showtime listings also include `pagination` with `total`, `page`, `limit` and `pages`. Reads, updates and deletes return 200, with 201 for creation. Errors return `{"error":"Human-readable message"}` with 400 for invalid input, 401 for missing authentication, 403 for insufficient access, 404 for missing records, 409 for conflicts and 500 for unexpected failures. A successful delete returns `{"data":{"deleted":true}}`.
+
+`createMovieAction`, `updateMovieAction` and `deleteMovieAction` are form-backed Server Actions. The admin cinema and showtime forms also use Server Actions. All actions verify ADMIN access and use the same validation and mutation services as the API.
 
 ## Assignment 3 prototype reference
 
-The following describes the original browser-only prototype. Slot labels and mock pricing still feed the preview. Confirmation, cancellation and session recovery are historical behavior rather than enabled account features.
+The following describes the original browser-only prototype. Its catalog fixtures are seed inputs. The current preview uses Atlas records, and the prototype's local confirmation, cancellation and session recovery are historical features.
 
 - **15 movies, 3 fictional cinemas and 30 showtimes**; original Home IDs are preserved. Five coming-soon films have no booking sessions.
 - Fixed demo dates are **5–8 December 2026**, in Asia/Karachi. Upcoming/Past uses actual showtime timestamps and the current time; fixtures naturally become Past later.
@@ -147,7 +184,7 @@ Browser tests target installed Microsoft Edge (msedge). On a suitable local syst
 npx playwright install msedge
 ```
 
-Local semester-project results and handoff details are recorded in `.phase-notes/PHASE_1_TALHA.md`. Assignment 3 screenshots and reports are historical.
+Local semester-project results and handoff details are recorded in `.phase-notes/PHASE_1_TALHA.md` and `.phase-notes/PHASE_2_SAAD.md`. Run Phase 2's Atlas and browser checks using `node --env-file=.env --import tsx scripts/verify-phase2.mjs`. They create and remove disposable records. Assignment 3 screenshots and reports are historical.
 
 The project targets the assignment rubric: routing (20), components and TypeScript (15), Server and Client Components (10), interactivity (15), UI and responsiveness (10), code quality and Git (10), and video demonstration (20), with an optional Vercel deployment bonus (+5). The compliance report does not claim an instructor grade, exact font equivalence or full accessibility certification.
 

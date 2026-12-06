@@ -1,11 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Cinema, Movie, Showtime } from "@/types";
-import { useBooking } from "@/context/BookingContext";
-import { getShowtimeSeats } from "@/lib/seats";
+import type { Cinema, Movie, Seat, Showtime } from "@/types";
 import { MovieMetadata } from "@/components/movies/MovieMetadata";
 import {
   ShowtimeSelector,
@@ -20,15 +18,17 @@ export interface SeatSelectionClientProps {
   initialShowtime: Showtime;
   cinemas: readonly Cinema[];
   showtimes: readonly Showtime[];
+  availableSeats: readonly Seat[];
 }
 export function SeatSelectionClient({
   movie,
   initialShowtime,
   cinemas,
   showtimes,
+  availableSeats,
 }: SeatSelectionClientProps) {
   const router = useRouter();
-  const booking = useBooking();
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selection, setSelection] = useState<ShowtimeSelection>({
     cinemaId: initialShowtime.cinemaId,
     date: initialShowtime.date,
@@ -44,37 +44,11 @@ export function SeatSelectionClient({
       item.format === selection.format,
   );
   const cinema = cinemas.find((item) => item.id === selection.cinemaId);
-  const {
-    selectedMovieId,
-    selectedShowtimeId,
-    selectShowtime,
-    clearDraftBooking,
-  } = booking;
-  useEffect(() => {
-    if (
-      showtime &&
-      (selectedMovieId !== movie.id || selectedShowtimeId !== showtime.id)
-    )
-      selectShowtime(movie.id, showtime.id);
-    else if (!showtime && selectedShowtimeId) clearDraftBooking();
-  }, [
-    showtime,
-    movie.id,
-    selectedMovieId,
-    selectedShowtimeId,
-    selectShowtime,
-    clearDraftBooking,
-  ]);
-  const ready =
-    !!showtime &&
-    selectedMovieId === movie.id &&
-    selectedShowtimeId === showtime.id;
-  const selectedSeats = ready ? booking.selectedSeats : [];
-  const seats = ready
-    ? booking.seats
-    : showtime
-      ? getShowtimeSeats(showtime.id)
-      : [];
+  const ready = showtime?.id === initialShowtime.id;
+  const seats = ready ? availableSeats.map(seat => ({
+    ...seat, status: seat.status === "available" && selectedIds.includes(seat.id) ? "selected" as const : seat.status,
+  })) : [];
+  const selectedSeats = seats.filter(seat => seat.status === "selected");
   const canProceed = ready && selectedSeats.length > 0;
   return (
     <main className="seat-selection-layout">
@@ -105,18 +79,23 @@ export function SeatSelectionClient({
           cinemas={cinemas}
           showtimes={showtimes}
           selection={selection}
-          onChange={setSelection}
+          onChange={next => {
+            setSelection(next);
+            setSelectedIds([]);
+            if (next.showtimeId && next.showtimeId !== initialShowtime.id) {
+              router.replace("/booking/" + encodeURIComponent(movie.id) + "?showtimeId=" + encodeURIComponent(next.showtimeId), { scroll: false });
+            }
+          }}
         />
       </section>
       {showtime ? (
         <SeatMap
           seats={seats}
           disabled={!ready}
-          onToggle={(seat) =>
-            seat.status === "selected"
-              ? booking.deselectSeat(seat.id)
-              : booking.selectSeat(seat.id)
-          }
+          onToggle={seat => {
+            if (ready && seat.status !== "occupied") setSelectedIds(ids =>
+              ids.includes(seat.id) ? ids.filter(id => id !== seat.id) : [...ids, seat.id]);
+          }}
         />
       ) : (
         <section
@@ -135,13 +114,13 @@ export function SeatSelectionClient({
         cinema={cinema}
         showtime={showtime}
         selectedSeats={selectedSeats}
-        totalPkr={ready ? booking.totalPkr : 0}
+        totalPkr={selectedSeats.length * (showtime?.pricePkr ?? 0)}
       >
         <Button
           className="booking-proceed"
           disabled={!canProceed}
           onClick={() => {
-            if (canProceed) router.push("/checkout");
+            if (canProceed && showtime) router.push("/checkout?" + new URLSearchParams({ showtimeId: showtime.id, seats: selectedIds.join(",") }));
           }}
         >
           Proceed to Booking

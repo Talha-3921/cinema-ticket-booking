@@ -1,10 +1,12 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { safeCallback } from "@/lib/auth-input";
 
 export async function getCurrentUser() {
+  await connection();
   const session = await auth();
   const id = session?.user?.id;
   if (!id || !/^[a-f0-9]{24}$/i.test(id)) return null;

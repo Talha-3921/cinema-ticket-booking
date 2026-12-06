@@ -1,5 +1,4 @@
 import type { Seat as SeatRecord } from "@/types";
-import { seatRows } from "@/lib/seats";
 import { Seat } from "./Seat";
 import { CinemaScreen } from "./CinemaScreen";
 import { SeatLegend } from "./SeatLegend";
@@ -20,7 +19,7 @@ export function SeatMap({ seats, disabled, onToggle }: SeatMapProps) {
         <div className="seat-map-layout">
           <CinemaScreen />
           <div className="seat-map-rows">
-            {seatRows.map((row) => (
+            {[...new Set(seats.map(seat => seat.row))].map((row) => (
               <div
                 key={row}
                 className="seat-map-row"

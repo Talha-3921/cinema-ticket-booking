@@ -23,6 +23,11 @@ enum ShowtimeStatus {
   CANCELLED
 }
 
+model CatalogWriteLock {
+  id       String @id @map("_id")
+  revision Int
+}
+
 model User {
   id           String    @id @default(auto()) @map("_id") @db.ObjectId
   name         String

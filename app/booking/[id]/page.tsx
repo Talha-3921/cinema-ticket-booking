@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { movies } from "@/data/movies";
-import {
-  getMovieById,
-  getShowtimeById,
-  getShowtimes,
-  getCinemasForMovie,
-} from "@/lib/catalog";
+import { findMovie } from "@/lib/db/movies";
+import { movieShowtimes, previewSeats } from "@/lib/db/showtimes";
 import { PageBackground } from "@/components/layout/PageBackground";
 import { Button } from "@/components/ui/Button";
 import { SeatSelectionClient } from "@/components/booking/SeatSelectionClient";
@@ -18,13 +13,10 @@ interface BookingPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ showtimeId?: string | string[] }>;
 }
-export function generateStaticParams() {
-  return movies.map((movie) => ({ id: movie.id }));
-}
 export async function generateMetadata({
   params,
 }: BookingPageProps): Promise<Metadata> {
-  const movie = getMovieById((await params).id);
+  const movie = await findMovie((await params).id);
   if (!movie) notFound();
   return {
     title: `Select Seats — ${movie.title}`,
@@ -55,19 +47,18 @@ async function BookingContent({ params, searchParams }: BookingPageProps) {
   const { showtimeId } = await searchParams;
   const path = "/booking/" + encodeURIComponent(id);
   await requireUser(typeof showtimeId === "string" ? path + "?showtimeId=" + encodeURIComponent(showtimeId) : path);
-  const movie = getMovieById(id);
+  const movie = await findMovie(id);
   if (!movie) notFound();
-  const showtime =
-    typeof showtimeId === "string" ? getShowtimeById(showtimeId) : undefined;
-  const valid =
-    showtime && showtime.movieId === movie.id && movie.status === "now-showing";
-  return valid ? (
+  const showtimes = await movieShowtimes(id);
+  const showtime = showtimes.find(item => item.id === showtimeId);
+  return showtime ? (
     <SeatSelectionClient
       key={`${movie.id}:${showtime.id}`}
       movie={movie}
       initialShowtime={showtime}
-      cinemas={getCinemasForMovie(id)}
-      showtimes={getShowtimes({ movieId: id })}
+      cinemas={[...new Map(showtimes.map(item => [item.cinemaId, item.cinema])).values()]}
+      showtimes={showtimes}
+      availableSeats={await previewSeats(showtime.id)}
     />
   ) : (
     <main className="booking-recovery">
@@ -77,7 +68,7 @@ async function BookingContent({ params, searchParams }: BookingPageProps) {
       <p>
         {movie.status === "coming-soon"
           ? "Showtimes have not been announced for this movie."
-          : "This showtime is missing or does not belong to this movie. Return to the movie to choose an available showtime."}
+          : "This showtime is unavailable, has already started, or belongs to another movie. Choose a future screening from the movie page."}
       </p>
       <Button href={`/movies/${encodeURIComponent(id)}`}>Back to Movie</Button>
     </main>

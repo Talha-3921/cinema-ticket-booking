@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+.catalog-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px auto;
+  padding-inline: 12px;
+}
+.catalog-pages button { min-width: 100px; }
+
 .account-page { padding: 32px 0 64px; color: white; }
 .account-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1160px; margin: auto; overflow: hidden; border: 1px solid #252525; border-radius: 13px; background: #161616; }
 .account-art { min-height: 100%; }

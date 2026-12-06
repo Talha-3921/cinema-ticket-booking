@@ -1,14 +1,16 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth-user";
-import { Button } from "@/components/ui/Button";
+import { adminStats, recentBookings } from "@/lib/db/admin";
+import { AdminHeader, BookingTable, StatCard } from "@/components/admin/AdminUI";
 
 export const metadata = { title: "Admin Dashboard" };
 async function AdminContent() {
-  const admin = await requireAdmin();
-  return <main className="account-status"><h1>ADMIN DASHBOARD.</h1>
-    <p>Signed in as {admin.name}. Administrator access is ready. Catalog and cinema management will be added in Phase 2.</p>
-    <Button href="/dashboard">Your Dashboard</Button>
-  </main>;
+  await requireAdmin();
+  const [stats, bookings] = await Promise.all([adminStats(), recentBookings(0, 5)]);
+  return <><AdminHeader title="ADMIN DASHBOARD." description="Manage the Newxlist catalog, cinemas and screening schedule." />
+    <div className="admin-stats">{([["Movies", stats.movies], ["Cinemas", stats.cinemas], ["Showtimes", stats.showtimes], ["Registered users", stats.users], ["Bookings", stats.bookings]] as const).map(([title, value]) => <StatCard key={title} title={title} value={value} />)}</div>
+    <section className="admin-section"><h2>Recent bookings</h2><BookingTable rows={bookings} /></section>
+  </>;
 }
 export default function Admin() {
   return <Suspense fallback={<p role="status" className="account-status">Loading admin dashboard…</p>}><AdminContent /></Suspense>;

@@ -1,0 +1,1 @@
+{"version":2,"provider":"mongodb","apply":"prisma db push","changes":{"addCollections":["CatalogWriteLock"]},"purpose":"Serialize conflicting catalog writes inside MongoDB transactions."}

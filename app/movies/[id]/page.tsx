@@ -1,27 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { movies } from "@/data/movies";
-import {
-  getMovieById,
-  getRelatedMovies,
-  getShowtimes,
-  getCinemasForMovie,
-} from "@/lib/catalog";
+import { findMovie, relatedMovies } from "@/lib/db/movies";
+import { movieShowtimes } from "@/lib/db/showtimes";
 import { MovieDetails } from "@/components/movies/MovieDetails";
 import { MovieLoadingState } from "@/components/movies/MovieLoadingState";
 
 interface MoviePageProps {
   params: Promise<{ id: string }>;
 }
-export function generateStaticParams() {
-  return movies.map((movie) => ({ id: movie.id }));
-}
 export async function generateMetadata({
   params,
 }: MoviePageProps): Promise<Metadata> {
   const { id } = await params;
-  const movie = getMovieById(id);
+  const movie = await findMovie(id);
   if (!movie) notFound();
   return { title: movie.title, description: movie.synopsis };
 }
@@ -35,14 +27,15 @@ export default function MoviePage({ params }: MoviePageProps) {
 
 async function MovieContent({ params }: MoviePageProps) {
   const { id } = await params;
-  const movie = getMovieById(id);
+  const movie = await findMovie(id);
   if (!movie) notFound();
+  const [showtimes, related] = await Promise.all([movieShowtimes(id), relatedMovies(id, movie.genres)]);
   return (
     <MovieDetails
       movie={movie}
-      showtimes={getShowtimes({ movieId: id })}
-      cinemas={getCinemasForMovie(id)}
-      relatedMovies={getRelatedMovies(id)}
+      showtimes={showtimes}
+      cinemas={[...new Map(showtimes.map(showtime => [showtime.cinemaId, showtime.cinema])).values()]}
+      relatedMovies={related}
     />
   );
 }
